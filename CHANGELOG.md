@@ -5,7 +5,7 @@ Changes to the companion notebooks since the book's publication. Newest first.
 ## Unreleased
 
 ### Chapter 4
-- `AdaBoostClassifier(base_estimator=...)` renamed to `estimator=...` (Ch4.1/4.2, Ch4.3, Ch4.4).
+- `AdaBoostClassifier(base_estimator=...)` renamed to `estimator=...` (Ch4.1/4.2, Ch4.3, Ch4.4); Ch4.1/4.2 text updated to match.
 - `algorithm='SAMME'` removed (Ch4.3, Ch4.4): scikit-learn 1.8 removed the `algorithm` parameter; SAMME is the only algorithm.
 - `Ch4.1/4.2`: `algorithm='SAMME.R'` removed from the multi-class example; SAMME.R was removed in scikit-learn 1.6. A comment notes this.
 - `Ch4.1/4.2`: `cm.get_cmap` replaced with `plt.get_cmap`; fixed invalid `\e` escape sequences in plot labels.
