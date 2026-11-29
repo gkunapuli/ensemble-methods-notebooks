@@ -4,6 +4,14 @@ Changes to the companion notebooks since the book's publication. Newest first.
 
 ## Unreleased
 
+### Chapter 4
+- `AdaBoostClassifier(base_estimator=...)` renamed to `estimator=...` (Ch4.1/4.2, Ch4.3, Ch4.4).
+- `algorithm='SAMME'` removed (Ch4.3, Ch4.4): scikit-learn 1.8 removed the `algorithm` parameter; SAMME is the only algorithm.
+- `Ch4.1/4.2`: `algorithm='SAMME.R'` removed from the multi-class example; SAMME.R was removed in scikit-learn 1.6. A comment notes this.
+- `Ch4.1/4.2`: `cm.get_cmap` replaced with `plt.get_cmap`; fixed invalid `\e` escape sequences in plot labels.
+- `plot_utils.py`: `plot_2d_classifier` accepts `boundary_level` as a number or a list (current matplotlib rejects nested level lists).
+- Re-executed Chapter 4 notebooks with current libraries; stored outputs refreshed.
+
 ### Chapter 3
 - `Ch3.2`, `Ch3.3`: `cm.get_cmap(...)` replaced with `plt.get_cmap(...)` (removed from `matplotlib.cm` in matplotlib 3.9).
 - `Ch3.2`: updated link to Heskes (1997), "Selecting Weighting Factors in Logarithmic Opinion Pools".
