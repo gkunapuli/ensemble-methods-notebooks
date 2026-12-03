@@ -4,6 +4,15 @@ Changes to the companion notebooks since the book's publication. Newest first.
 
 ## Unreleased
 
+### Chapter 6
+- `Ch6.1`, `Ch6.2`: `cm.get_cmap` replaced with `plt.get_cmap`.
+- `Ch6.2`: fixed invalid `\c` escape sequences and the typo "misclassifcation" in plot labels.
+- `Ch6.3/6.4`: `ax.set_xticks(..., fontsize=12)` replaced with `set_xticks(...)` plus `tick_params(labelsize=12)` (current matplotlib rejects `fontsize` without labels).
+- `Ch6.5`: removed `use_label_encoder=False` (no longer used by XGBoost).
+- `Ch6.5`: run-time axis label corrected from "Run Time (%)" to "Run Time (seconds)".
+- `Ch6.5`: commented out `plt.savefig` calls that wrote to a missing `./figures/` folder.
+- Re-executed Chapter 6 notebooks with current libraries; stored outputs refreshed.
+
 ### Chapter 5
 - `Ch5.1`, `Ch5.2`: `cm.get_cmap` replaced with `plt.get_cmap`.
 - `Ch5.2`: updated LightGBM GitHub link (repository moved to `lightgbm-org/LightGBM`).
