@@ -57,3 +57,34 @@
     .figure .frame + .frame { order: 1; margin-top: 0; }
   }
   .aside { font-size: 15px; color: var(--muted); border-left: 3px solid var(--edge); padding-left: 12px; margin: 0 0 16px; }
+
+/* Landing page */
+.land-hero { max-width: 1160px; margin: 0 auto; padding: 56px 28px 40px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 48px; align-items: center; }
+.cover img { display: block; width: 100%; height: auto; border-radius: 6px; box-shadow: 0 14px 30px -14px rgba(20, 33, 61, 0.45); }
+.land-intro h1 { font: 700 clamp(36px, 5vw, 60px)/1.02 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; margin: 0 0 10px; }
+.land-intro .by { font: 500 17px "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 0 0 18px; }
+.land-intro p { max-width: 58ch; }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.btn { font: 600 16px "Bricolage Grotesque", sans-serif; text-decoration: none; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 9px 18px; }
+.btn.primary { background: var(--ink); color: var(--bg); }
+.land-body { max-width: 1160px; margin: 0 auto; padding: 8px 28px 72px; }
+.land-body > h2 { font: 700 30px "Bricolage Grotesque", sans-serif; margin: 0 0 18px; }
+.ch { border-top: 1px solid var(--edge); padding: 18px 0 8px; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 24px; }
+.ch h3 { font: 700 20px/1.25 "Bricolage Grotesque", sans-serif; margin: 0; }
+.ch .chn { display: block; font-weight: 500; font-size: 15px; color: var(--muted); margin-bottom: 4px; }
+.ch ul { list-style: none; margin: 0; padding: 0; }
+.ch li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 0; border-bottom: 1px dashed var(--edge); }
+.ch li:last-child { border-bottom: 0; }
+.ch .acts { display: flex; gap: 14px; flex-shrink: 0; font: 500 15px "Bricolage Grotesque", sans-serif; }
+.ch .acts a { color: var(--ink); }
+.ch .demo-link { font-weight: 700; }
+.ch .soon { color: var(--muted); }
+.land-foot { border-top: 1px solid var(--edge); margin-top: 24px; padding-top: 16px; font-size: 15px; color: var(--muted); }
+.land-foot a { color: var(--ink); }
+@media (max-width: 820px) {
+  .land-hero { grid-template-columns: 1fr; gap: 24px; padding-top: 32px; }
+  .cover { max-width: 200px; }
+  .ch { grid-template-columns: 1fr; gap: 8px; }
+  .ch li { flex-direction: column; gap: 4px; }
+}
+.chapter .home { color: var(--muted); }
