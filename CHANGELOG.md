@@ -4,6 +4,14 @@ Changes to the companion notebooks since the book's publication. Newest first.
 
 ## Unreleased
 
+### Chapter 3
+- `Ch3.2`, `Ch3.3`: `cm.get_cmap(...)` replaced with `plt.get_cmap(...)` (removed from `matplotlib.cm` in matplotlib 3.9).
+- `Ch3.2`: updated link to Heskes (1997), "Selecting Weighting Factors in Logarithmic Opinion Pools".
+- `Ch3.4`: data path `./data/Ch03/` corrected to `./data/ch03/` (failed on case-sensitive file systems).
+- `Ch3.4`: `nltk.download('stopwords')` is now run instead of commented out; it does nothing if the corpus is already present.
+- `Ch3.4`: updated scikit-learn naive Bayes API link.
+- Re-executed Chapter 3 notebooks with current libraries; stored outputs refreshed.
+
 ### Chapter 2
 - `Ch2.2and2.3`: `BaggingClassifier(base_estimator=...)` renamed to `estimator=...` (scikit-learn 1.4+).
 - `plot_utils.py`: `cm.get_cmap(...)` replaced with `matplotlib.colormaps[...]` (removed in matplotlib 3.9). Shared by Chapters 2 to 6.
