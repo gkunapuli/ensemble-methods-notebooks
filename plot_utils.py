@@ -79,7 +79,7 @@ def plot_2d_classifier(ax, X, y, predict_function, predict_args=None, predict_pr
     # Plot the classifier
     ax.contourf(xMesh, yMesh, zMesh, cmap=colormap, alpha=alpha, antialiased=True)
     if boundary_level is not None:
-        ax.contour(xMesh, yMesh, zMesh, [boundary_level], linewidths=3, colors='k')
+        ax.contour(xMesh, yMesh, zMesh, np.ravel([boundary_level]), linewidths=3, colors='k')
 
     # Plot the data
     if plot_data:
