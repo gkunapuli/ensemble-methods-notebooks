@@ -1,3 +1,4 @@
+import matplotlib
 import matplotlib.cm as cm
 import matplotlib.colors as col
 import numpy as np
@@ -21,7 +22,7 @@ def plot_2d_data(ax, X, y, s=20, alpha=0.95, xlabel=None, ylabel=None, title=Non
 
     markers = ['o', 's', '^', 'v', '<', '>', 'p']
 
-    cmap = cm.get_cmap(colormap)
+    cmap = matplotlib.colormaps[colormap]
     colors = cmap(np.linspace(0, 0.5, num=n_classes))
 
     # Set marker sizes
@@ -78,7 +79,7 @@ def plot_2d_classifier(ax, X, y, predict_function, predict_args=None, predict_pr
     # Plot the classifier
     ax.contourf(xMesh, yMesh, zMesh, cmap=colormap, alpha=alpha, antialiased=True)
     if boundary_level is not None:
-        ax.contour(xMesh, yMesh, zMesh, [boundary_level], linewidths=3, colors='k')
+        ax.contour(xMesh, yMesh, zMesh, np.ravel([boundary_level]), linewidths=3, colors='k')
 
     # Plot the data
     if plot_data:
