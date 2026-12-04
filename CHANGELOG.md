@@ -4,6 +4,9 @@ Changes to the companion notebooks since the book's publication. Newest first.
 
 ## Unreleased
 
+### All notebooks
+- Added an "Updated December 2026" note at the top of each notebook, listing that notebook's changes and linking here.
+
 ### Chapter 1
 - Re-executed Chapter 1 notebooks with current libraries; stored outputs refreshed. No code changes were needed.
 
