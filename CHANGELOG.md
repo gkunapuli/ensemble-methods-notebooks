@@ -5,6 +5,7 @@ Changes to the companion notebooks since the book's publication. Newest first.
 ## Unreleased
 
 ### Interactive demos
+- README reorganized: badges for the demo site, the book and the license; jump links to each chapter; a table per chapter linking every section to its notebook and, where available, its interactive demo. Fixed the spelling of "Hallelujah" in the Chapter 1 title.
 - Added `docs/` for a GitHub Pages site of interactive demos, with a shared page style (light and dark themes).
 - First demo: Section 1.4, model averaging (`docs/demos/ch1.4-model-averaging.html`). Six regressors train in the browser on a 1D curve; readers switch models in and out of the average, change the noise, draw new training data, and see test R² for every combination of models.
 
