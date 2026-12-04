@@ -4,6 +4,21 @@ Changes to the companion notebooks since the book's publication. Newest first.
 
 ## Unreleased
 
+### Chapter 5
+- `Ch5.1`, `Ch5.2`: `cm.get_cmap` replaced with `plt.get_cmap`.
+- `Ch5.2`: updated LightGBM GitHub link (repository moved to `lightgbm-org/LightGBM`).
+- `Ch5.3/5.4`: `lgb.cv` result keys are now `'valid cross_entropy-mean'` and `'valid cross_entropy-stdv'` (LightGBM 4).
+- `Ch5.3/5.4`: `fit(eval_set=[(Xval, yval)])` replaced with `fit(eval_X=Xval, eval_y=yval)` (`eval_set` deprecated in LightGBM 4.7).
+- `Ch5.3/5.4`: `early_stopping` now receives a Python `int` (LightGBM 4 rejects NumPy integers).
+- `Ch5.3/5.4`: the focal loss objective now uses closed-form gradient and Hessian instead of `scipy.misc.derivative` (removed from SciPy). Checked against finite differences.
+- `Ch5.3/5.4`: fixed invalid `\g` escape sequence in a plot legend.
+- `Ch5.5`: early stopping now uses a validation set split from the training data instead of the test set, so the test set is no longer used during model selection. Results differ from the book.
+- `Ch5.5`: `fit(early_stopping_rounds=..., verbose=...)` replaced with `callbacks=[lgb.early_stopping(25), lgb.log_evaluation(100)]` (LightGBM 4).
+- `Ch5.5`: `LGBMClassifier(boosting=...)` replaced with `boosting_type=...`; GOSS is now `boosting_type='gbdt', data_sample_strategy='goss'`.
+- `Ch5.5`: added `verbose=-1` to the `LGBMClassifier` calls; current LightGBM otherwise prints hundreds of thousands of internal warnings during the searches.
+- `Ch5.5`: commented out `plt.savefig` calls that wrote to a missing `./figures/` folder.
+- Re-executed Chapter 5 notebooks with current libraries; stored outputs refreshed.
+
 ### Chapter 4
 - `AdaBoostClassifier(base_estimator=...)` renamed to `estimator=...` (Ch4.1/4.2, Ch4.3, Ch4.4); Ch4.1/4.2 text updated to match.
 - `algorithm='SAMME'` removed (Ch4.3, Ch4.4): scikit-learn 1.8 removed the `algorithm` parameter; SAMME is the only algorithm.
