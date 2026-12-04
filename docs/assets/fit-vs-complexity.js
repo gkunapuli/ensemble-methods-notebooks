@@ -58,7 +58,7 @@
     slider.addEventListener('input', () => { state.pos = +slider.value; draw(); });
     q('[data-role="outlier"]').addEventListener('change', e => { state.outlier = e.target.checked; compute(); });
     q('[data-role="resample"]').addEventListener('click', () => { state.seed += 1; compute(); });
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (cache) draw(); });
+    window.addEventListener('em-themechange', () => { if (cache) draw(); });
 
     let cache = null;
     function compute() {
