@@ -89,3 +89,4 @@ Changes to the companion notebooks since the book's publication. Newest first.
 - Removed stale backups `data/ErrorVsNumEstimators.pickle.bak`, `data/ErrorVsNumLeaves.pickle.bak`, `data/ch07/case-study-results-old.csv`.
 - Replaced `dependencies.txt` with a pinned `requirements.txt` (Python 3.12).
 - Updated README setup instructions.
+- README notebook links now open GitHub's notebook view instead of nbviewer, which was returning "503: GitHub API rate limit exceeded".
