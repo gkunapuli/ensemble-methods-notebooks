@@ -4,6 +4,9 @@ Changes to the companion notebooks since the book's publication. Newest first.
 
 ## Unreleased
 
+### Chapter 1
+- Re-executed Chapter 1 notebooks with current libraries; stored outputs refreshed. No code changes were needed.
+
 ### Chapter 9
 - `Ch9.1`: `np.row_stack` replaced with `np.vstack` (removed in NumPy 2); `LogisticRegression(penalty='l1')` replaced with `l1_ratio=1` (deprecated in scikit-learn 1.8); fixed invalid `\[` escape sequences in regular expressions.
 - `Ch9.2`: XGBoost early stopping now uses a validation set split from the training data instead of the test set; removed `use_label_encoder=False`.
