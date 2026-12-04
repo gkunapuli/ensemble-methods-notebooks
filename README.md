@@ -2,9 +2,13 @@
 
 This repository contains companion material: data, Python code and Jupyter notebooks for [Ensemble Methods for Machine Learning (Manning Publications)](https://www.manning.com/books/ensemble-methods-for-machine-learning). The code and notebooks are released under the [MIT license](https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/LICENSE).
 
-These notebooks primarily use Python 3.7, scikit-learn 0.22 and matplotlib 3.2.1, though other packages such as pandas, seaborn and Keras make guest appearances as well.
+The notebooks are tested with Python 3.12 and the package versions pinned in [requirements.txt](requirements.txt). To set up an environment:
 
-This book is a work in progress and expected to be released some time in Fall 2022.
+```
+pip install -r requirements.txt
+```
+
+Changes since the book's publication are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## List of notebooks
 

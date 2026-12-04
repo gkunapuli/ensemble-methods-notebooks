@@ -1,0 +1,8 @@
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+*.bak
+.DS_Store
+.venv/
+venv/
+data/ch03/*.h5
