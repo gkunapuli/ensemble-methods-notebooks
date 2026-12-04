@@ -88,3 +88,13 @@
   .ch li { flex-direction: column; gap: 4px; }
 }
 .chapter .home { color: var(--muted); }
+
+/* Shared controls added with the Section 1.3 demo */
+.seg { display: inline-flex; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.seg button { font: 600 15px "Bricolage Grotesque", sans-serif; background: transparent; color: var(--ink); border: 0; padding: 8px 16px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.readout { font: 500 16px "Bricolage Grotesque", sans-serif; }
+label.check { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.key { padding: 0 6px; border-radius: 4px; color: var(--on-accent); }
+.key.train { background: var(--m-gpr); }
+.key.test { background: var(--m-dtr); }
