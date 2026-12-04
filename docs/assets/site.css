@@ -5,6 +5,7 @@
     --m-dtr: #E63946; --m-knn: #F4A261; --m-krr: #2A9D8F; --m-gpr: #457B9D; --m-mlp: #9B5DE5; --m-poly: #8AB17D;
     --plot-ink: #5A6478; --plot-grid: #E3E8F0; --plot-points: #9AA5B8;
     --on-accent: #FFFFFF; color-scheme: light;
+    --class0: #2A6FDB; --class1: #E07A1F;
   }
   /* Dark theme: follows the system setting unless the reader picks one with the theme button */
   @media (prefers-color-scheme: dark) {
@@ -14,6 +15,7 @@
       --m-dtr: #FF6B74; --m-knn: #F6B37E; --m-krr: #4CC2B2; --m-gpr: #74A6CC; --m-mlp: #B98AF0; --m-poly: #A3CB95;
       --plot-ink: #A3AEC2; --plot-grid: #2C374B; --plot-points: #7E8BA4;
       --on-accent: #141B2B; color-scheme: dark;
+      --class0: #6FA4F5; --class1: #F5A65B;
     }
   }
   :root[data-theme="dark"] {
@@ -22,6 +24,7 @@
       --m-dtr: #FF6B74; --m-knn: #F6B37E; --m-krr: #4CC2B2; --m-gpr: #74A6CC; --m-mlp: #B98AF0; --m-poly: #A3CB95;
       --plot-ink: #A3AEC2; --plot-grid: #2C374B; --plot-points: #7E8BA4;
       --on-accent: #141B2B; color-scheme: dark;
+      --class0: #6FA4F5; --class1: #F5A65B;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.7 "Source Serif 4", Georgia, serif; }
