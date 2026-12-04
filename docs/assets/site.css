@@ -6,14 +6,22 @@
     --plot-ink: #5A6478; --plot-grid: #E3E8F0; --plot-points: #9AA5B8;
     --on-accent: #FFFFFF; color-scheme: light;
   }
+  /* Dark theme: follows the system setting unless the reader picks one with the theme button */
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --bg: #141B2B; --ink: #EDF1F7; --muted: #A3AEC2; --wash: #1E2738; --edge: #2E3A50;
       --ensemble: #F3F5F9;
       --m-dtr: #FF6B74; --m-knn: #F6B37E; --m-krr: #4CC2B2; --m-gpr: #74A6CC; --m-mlp: #B98AF0; --m-poly: #A3CB95;
       --plot-ink: #A3AEC2; --plot-grid: #2C374B; --plot-points: #7E8BA4;
       --on-accent: #141B2B; color-scheme: dark;
     }
+  }
+  :root[data-theme="dark"] {
+      --bg: #141B2B; --ink: #EDF1F7; --muted: #A3AEC2; --wash: #1E2738; --edge: #2E3A50;
+      --ensemble: #F3F5F9;
+      --m-dtr: #FF6B74; --m-knn: #F6B37E; --m-krr: #4CC2B2; --m-gpr: #74A6CC; --m-mlp: #B98AF0; --m-poly: #A3CB95;
+      --plot-ink: #A3AEC2; --plot-grid: #2C374B; --plot-points: #7E8BA4;
+      --on-accent: #141B2B; color-scheme: dark;
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.7 "Source Serif 4", Georgia, serif; }
@@ -98,3 +106,8 @@ label.check { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; 
 .key { padding: 0 6px; border-radius: 4px; color: var(--on-accent); }
 .key.train { background: var(--m-gpr); }
 .key.test { background: var(--m-dtr); }
+
+/* Light/dark theme button */
+.theme-toggle { position: fixed; top: 14px; right: 14px; z-index: 10; font: 600 14px "Bricolage Grotesque", sans-serif; color: var(--ink); background: var(--bg); border: 2px solid var(--edge); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.theme-toggle:hover { border-color: var(--ink); }
+@media (max-width: 900px) { .theme-toggle { top: auto; bottom: 14px; } }

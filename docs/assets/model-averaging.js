@@ -130,7 +130,7 @@
       const lab2 = el('text', { x: cp - 30, y: cy(lo) + 4, fill: inkColor, 'font-size': 12 }, comboSvg); lab2.textContent = lo.toFixed(2);
     }
 
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (cache) draw(); });
+    window.addEventListener('em-themechange', () => { if (cache) draw(); });
     train();
   };
 })();
