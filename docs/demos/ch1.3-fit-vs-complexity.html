@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>1.3 Fit vs. complexity · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 1, Section 1.3</div>
+  <h1>A better fit is not a better model</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Pick a model</h2>
+      <p>The data are 100 noisy samples of a smooth curve, the dashed line. Filled dots are used for training; hollow dots are held back for testing. Choose a model, and you control how complex it is allowed to be.</p>
+      <div class="seg" role="group" aria-label="Model">
+        <button type="button" data-model="tree" aria-pressed="true">Decision tree</button>
+        <button type="button" data-model="kernel" aria-pressed="false">Kernel model</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Turn up the complexity</h2>
+      <p>For the tree, complexity is its depth. For the kernel model it is C, the weight on fitting the data versus keeping the model smooth. At low settings the thick line misses the shape of the curve. At high settings it starts chasing individual noisy points.</p>
+      <label><span data-out="label">Maximum tree depth</span>: <strong data-out="value">3</strong>
+        <input type="range" min="0" max="9" step="1" value="2" data-role="complexity"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Compare the two scores</h2>
+      <p>The lower chart repeats the fit on 10 random train/test splits and averages the scores (R², where 1 is a perfect fit). The training score keeps climbing as the model gets more complex. The test score stops improving and then falls. The best setting for new data is not the one that fits the training data best.</p>
+      <p class="readout">Training R² <strong data-out="train">–</strong> · Test R² <strong data-out="test">–</strong> · Best test score at <strong data-out="best">–</strong></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Add one bad point</h2>
+      <p>The last sample on the right is set far off the curve, as in the notebook. Turn the complexity up and watch the model bend toward it. Draw new data a few times to see which parts of the fit are real and which are noise.</p>
+      <label class="check"><input type="checkbox" data-role="outlier" checked> Include the noisy point</label>
+      <button class="resample" type="button" data-role="resample">Draw new data</button>
+      <p class="aside">About this demo: the notebook draws its training and test curves on the Friedman-1 benchmark (15 features) and uses a support vector regressor. Here the data is a single-feature curve so the fit can be drawn, and the kernel model is kernel ridge regression: like the notebook's SVR, it balances smoothness against C times the loss, but with squared loss instead of the SVR's margin-based loss.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch1.3-fit-vs-complexity.ipynb">Open the notebook</a><a href="ch1.4-model-averaging.html">Next: model averaging</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+  <div class="figure">
+    <div class="frame">
+      <h3>The model's fit</h3>
+      <svg data-plot="fit" role="img" aria-label="Model prediction on the training and test points"></svg>
+    </div>
+    <div class="frame">
+      <h3>Average R² over 10 splits: <span class="key train">training</span> and <span class="key test">test</span></h3>
+      <svg data-plot="curve" role="img" aria-label="Training and test R squared as complexity increases"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/fit-vs-complexity.js"></script>
+<script>initFitVsComplexity(document.querySelector('.demo'));</script>
+</body>
+</html>

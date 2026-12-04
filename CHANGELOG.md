@@ -5,6 +5,8 @@ Changes to the companion notebooks since the book's publication. Newest first.
 ## Unreleased
 
 ### Interactive demos
+- New demo: Section 1.3, fit vs. complexity (`docs/demos/ch1.3-fit-vs-complexity.html`). Readers switch between a decision tree and a kernel model, turn complexity up and down, and watch training and test R² over 10 random splits. The tour now starts here; README and front page link to it.
+- Shared in-browser learners and drawing helpers moved to `docs/assets/lib/` for reuse by all demos; the Section 1.4 demo now uses them (its results are unchanged).
 - Added the website front page (`docs/index.html`): the book cover, a short introduction, a "Start the tour" link, and every section with links to its notebook and, where available, its demo. The demo page now links back to the front page and the chapter list.
 - README reorganized: badges for the demo site, the book and the license; jump links to each chapter; a table per chapter linking every section to its notebook and, where available, its interactive demo. Fixed the spelling of "Hallelujah" in the Chapter 1 title.
 - Added `docs/` for a GitHub Pages site of interactive demos, with a shared page style (light and dark themes).

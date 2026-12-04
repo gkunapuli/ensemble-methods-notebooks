@@ -12,7 +12,7 @@ Companion code, data, Jupyter notebooks and interactive demos for [Ensemble Meth
 
 | Section | Notebook | Demo |
 |---|---|---|
-| 1.3. Fit vs. Complexity in Machine-Learning Models | [📓 Notebook](https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch1.3-fit-vs-complexity.ipynb) | Coming soon |
+| 1.3. Fit vs. Complexity in Machine-Learning Models | [📓 Notebook](https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch1.3-fit-vs-complexity.ipynb) | [▶ Try the demo](https://gkunapuli.github.io/ensemble-methods-notebooks/demos/ch1.3-fit-vs-complexity.html) |
 | 1.4. A Simple Model Averaging Ensemble | [📓 Notebook](https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch1.4-model-averaging-example.ipynb) | [▶ Try the demo](https://gkunapuli.github.io/ensemble-methods-notebooks/demos/ch1.4-model-averaging.html) |
 
 ### Chapter 2. Homogeneous Parallel Ensembles: Bagging and Random Forests
