@@ -5,6 +5,7 @@ Changes to the companion notebooks since the book's publication. Newest first.
 ## Unreleased
 
 ### Interactive demos
+- Shared groundwork for the remaining demos: `docs/assets/lib/ml2d.js` (2D datasets and learners: trees with sample weights and feature subsampling, logistic regression, k-NN; the tree matches scikit-learn's on the same data), new chart helpers in `docs/assets/lib/plot.js` (decision-boundary map, line chart, bar chart), class colors for both themes in `site.css`, a loader for precomputed data (`docs/assets/lib/data.js`), a builder for precomputed demo data (`tools/demo_data/build_demo_data.py`, writing to `docs/data/`), and a guide for building demos (`tools/DEMOS.md`). Existing demos are unchanged.
 - Added a light/dark mode button to every page of the site. Pages follow the system setting until the reader picks a mode; the choice is remembered in that browser.
 - New demo: Section 1.3, fit vs. complexity (`docs/demos/ch1.3-fit-vs-complexity.html`). Readers switch between a decision tree and a kernel model, turn complexity up and down, and watch training and test R² over 10 random splits. The tour now starts here; README and front page link to it.
 - Shared in-browser learners and drawing helpers moved to `docs/assets/lib/` for reuse by all demos; the Section 1.4 demo now uses them (its results are unchanged).
