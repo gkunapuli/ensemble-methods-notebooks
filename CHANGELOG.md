@@ -4,6 +4,16 @@ Changes to the companion notebooks since the book's publication. Newest first.
 
 ## Unreleased
 
+### Chapter 9
+- `Ch9.1`: `np.row_stack` replaced with `np.vstack` (removed in NumPy 2); `LogisticRegression(penalty='l1')` replaced with `l1_ratio=1` (deprecated in scikit-learn 1.8); fixed invalid `\[` escape sequences in regular expressions.
+- `Ch9.2`: XGBoost early stopping now uses a validation set split from the training data instead of the test set; removed `use_label_encoder=False`.
+- `Ch9.2`: `data/ch09/bank_marketing_data.pickle` and `data/ch09/bank_marketing_models.pickle` regenerated (the old models pickle no longer loads with current scikit-learn). Ch9.3 and Ch9.4/9.5 explain the regenerated models.
+- `Ch9.3`: fixed invalid `\[` escape sequences in regular expressions.
+- `Ch9.4/9.5`: LIME `exp.show_in_notebook(...)` replaced with `display(HTML(exp.as_html(...)))` (LIME's helper fails with current IPython); the instance is passed as a NumPy array.
+- `Ch9.4/9.5`: EBM `feature_types` use `'nominal'` instead of `'categorical'`; EBM is fit on integer labels; `feature_importances_` replaced with `term_importances()` and `term_names_` (current InterpretML).
+- `Ch9.4/9.5`: SHAP GitHub link updated to `github.com/shap/shap`.
+- Re-executed Chapter 9 notebooks with current libraries; stored outputs refreshed.
+
 ### Chapter 8
 - `Ch8.1/8.2`: CatBoost early stopping (Listing 8.3) now uses a validation set split from the training data instead of the test set.
 - `Ch8.3`: `pd.DataFrame.from_dict([res])` replaced with `pd.DataFrame([res])` (deprecated in pandas 3).
