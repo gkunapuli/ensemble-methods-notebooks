@@ -1,0 +1,59 @@
+/* Shared styles for the interactive demos (light and dark themes). */
+  :root {
+    --bg: #FFFFFF; --ink: #14213D; --muted: #5A6478; --wash: #EEF2F8; --edge: #D5DCE8;
+    --ensemble: #14213D;
+    --m-dtr: #E63946; --m-knn: #F4A261; --m-krr: #2A9D8F; --m-gpr: #457B9D; --m-mlp: #9B5DE5; --m-poly: #8AB17D;
+    --plot-ink: #5A6478; --plot-grid: #E3E8F0; --plot-points: #9AA5B8;
+    --on-accent: #FFFFFF; color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141B2B; --ink: #EDF1F7; --muted: #A3AEC2; --wash: #1E2738; --edge: #2E3A50;
+      --ensemble: #F3F5F9;
+      --m-dtr: #FF6B74; --m-knn: #F6B37E; --m-krr: #4CC2B2; --m-gpr: #74A6CC; --m-mlp: #B98AF0; --m-poly: #A3CB95;
+      --plot-ink: #A3AEC2; --plot-grid: #2C374B; --plot-points: #7E8BA4;
+      --on-accent: #141B2B; color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.7 "Source Serif 4", Georgia, serif; }
+  .hero { max-width: 1160px; margin: 0 auto; padding: 56px 28px 24px; }
+  .chapter { font: 500 16px "Bricolage Grotesque", sans-serif; color: var(--muted); }
+  h1 { font: 700 clamp(40px, 6vw, 72px)/1.0 "Bricolage Grotesque", sans-serif; letter-spacing: -0.02em; margin: 8px 0 0; max-width: 14ch; }
+  .body { max-width: 1160px; margin: 0 auto; padding: 0 28px 72px; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 48px; }
+  .steps { padding-top: 12px; }
+  .step { margin: 0 0 36px; max-width: 54ch; }
+  .step h2 { font: 700 24px/1.2 "Bricolage Grotesque", sans-serif; margin: 0 0 8px; }
+  .step .n { display: inline-block; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--bg); font: 700 15px/30px "Bricolage Grotesque", sans-serif; text-align: center; margin-right: 10px; }
+  .figure { position: sticky; top: 16px; align-self: start; }
+  .figure .frame { background: var(--wash); border-radius: 14px; padding: 16px; }
+  .figure .frame + .frame { margin-top: 14px; }
+  .figure h3 { font: 600 15px "Bricolage Grotesque", sans-serif; margin: 0 0 6px; }
+  svg { width: 100%; height: auto; display: block; }
+  .big { font: 700 64px/1 "Bricolage Grotesque", sans-serif; }
+  .bigline { display: flex; align-items: baseline; gap: 14px; margin: 10px 0 4px; }
+  .bigline > span:not(.big) { color: var(--muted); font-size: 16px; line-height: 1.4; }
+  [data-role="models"] { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+  .model-toggle { display: inline-flex; align-items: center; gap: 8px; font: 500 15px "Bricolage Grotesque", sans-serif; color: var(--on-accent); background: var(--c); border: 2px solid var(--c); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+  .model-toggle .swatch, .model-toggle .mnote { display: none; }
+  .model-toggle .mscore { opacity: 0.85; font-weight: 400; }
+  .model-toggle[aria-pressed="false"] { background: var(--bg); color: var(--c); }
+  :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  label { display: block; font: 15px "Bricolage Grotesque", sans-serif; }
+  input[type=range] { width: 100%; accent-color: var(--ink); }
+  .resample { font: 600 16px "Bricolage Grotesque", sans-serif; background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; margin-top: 8px; }
+  .links { font: 16px "Bricolage Grotesque", sans-serif; display: flex; gap: 24px; }
+  .links a { color: var(--ink); }
+  @media (max-width: 900px) {
+    .body { grid-template-columns: 1fr; gap: 24px; }
+    /* On narrow screens the main chart stays pinned at the top while the reader scrolls the steps and controls;
+       the combination chart moves below the steps. */
+    .figure { display: contents; }
+    .figure .frame:first-child { position: sticky; top: 0; z-index: 2; order: -1; padding: 10px 12px; border-radius: 0 0 14px 14px; box-shadow: 0 6px 12px -8px rgba(0, 0, 0, 0.35); }
+    .figure .frame:first-child svg { max-height: 26vh; }
+    .figure .frame:first-child .bigline { margin: 0 0 2px; gap: 10px; }
+    .figure .frame:first-child .big { font-size: 34px; }
+    .figure .frame:first-child .bigline > span:not(.big) { font-size: 13px; }
+    .figure .frame + .frame { order: 1; margin-top: 0; }
+  }
+  .aside { font-size: 15px; color: var(--muted); border-left: 3px solid var(--edge); padding-left: 12px; margin: 0 0 16px; }

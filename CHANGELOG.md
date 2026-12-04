@@ -4,6 +4,10 @@ Changes to the companion notebooks since the book's publication. Newest first.
 
 ## Unreleased
 
+### Interactive demos
+- Added `docs/` for a GitHub Pages site of interactive demos, with a shared page style (light and dark themes).
+- First demo: Section 1.4, model averaging (`docs/demos/ch1.4-model-averaging.html`). Six regressors train in the browser on a 1D curve; readers switch models in and out of the average, change the noise, draw new training data, and see test R² for every combination of models.
+
 ### Output fixes (December 2026)
 - Restored plots missing from 20 notebooks (Ch1.3, Ch1.4, Ch3.1, Ch3.2, Ch3.3, Ch4.1/4.2, Ch4.3, Ch4.4, Ch4.5, Ch5.2, Ch5.3/5.4, Ch6.1, Ch6.2, Ch7.1, Ch7.2/7.3, Ch7.4, Ch9.1, Ch9.2, Ch9.3, Ch9.4/9.5). The earlier re-execution used a non-interactive matplotlib backend, so figures were not saved. These notebooks were re-executed in a fresh environment built from `requirements.txt`.
 - `Ch2.5`: the row shuffle used for the data preview now uses a fixed seed (42).

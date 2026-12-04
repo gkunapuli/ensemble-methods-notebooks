@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>1.4 A simple model averaging ensemble · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<header class="hero">
+  <div class="chapter">Chapter 1, Section 1.4</div>
+  <h1>Six wrong answers make a good one</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Train six different models</h2>
+      <p>You have 40 noisy points from a smooth curve. Six regressors learn it: a decision tree, nearest neighbors, kernel ridge, a Gaussian process, a small neural network and a polynomial. Their scores are on the buttons. None of them is perfect, and each fails somewhere different.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Average their predictions</h2>
+      <p>The thick line is the plain average of every model you have switched on. Turn models off and on. The average usually lands close to the best model you kept and well ahead of the worst, without you having to know in advance which model is best.</p>
+      <div data-role="models" aria-label="Models in the ensemble"></div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Shake the data</h2>
+      <p>Draw a new training set a few times and raise the noise. Individual models change shape with every draw. The average moves much less. That steadiness is lower variance, and it is why ensembles generalize.</p>
+      <label>Noise: <span data-out="noise">0.30</span>
+        <input type="range" min="0.05" max="0.8" step="0.05" value="0.3" data-role="noise"></label>
+      <button class="resample" type="button" data-role="resample">Draw new training data</button>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Check every combination</h2>
+      <p>The lower chart averages every possible group of models, from one at a time to all six, and scores each on 200 unseen points. As groups get bigger, the score rises and the spread shrinks. The ring shows where your current choice lands.</p>
+      <p class="aside">About this demo: the notebook averages these models on the Friedman-1 benchmark, which has 15 features. Here the data is a single-feature curve so every model's fit can be drawn, and a polynomial stands in for the notebook's support vector regressor.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch1.4-model-averaging-example.ipynb">Open the notebook</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="ens-r2">–</span><span>test R² of the average of <span data-out="count">6</span> models.<br>Best single model: <strong data-out="best-r2">–</strong></span></div>
+      <svg data-plot="fit" role="img" aria-label="Individual model predictions and their average"></svg>
+    </div>
+    <div class="frame">
+      <h3>Test R² by number of models averaged</h3>
+      <svg data-plot="combo" role="img" aria-label="Test R squared by number of models averaged"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/model-averaging.js"></script>
+<script>initModelAveraging(document.querySelector('.demo'));</script>
+</body>
+</html>
