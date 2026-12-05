@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>9.1 Glass-box vs. black-box models · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .seg + .seg { margin-top: 8px; }
+  .btnrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+  .btnrow .resample { margin-top: 0; }
+  .btnrow .resample.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .rule { font: 15px/1.5 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 8px 0 0; min-height: 3em; }
+  .rule strong { color: var(--ink); }
+  .figure .frame .big { font-size: 48px; }
+  .minireadout { font: 500 14px/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  input[type=range]:disabled { opacity: 0.4; }
+  @media (max-width: 900px) {
+    .figure .frame:first-child svg { max-height: 30vh; }
+    .rule { font-size: 12px; min-height: 0; margin-top: 2px; }
+  }
+  @media (max-width: 480px) { .seg button { padding: 8px 11px; font-size: 14px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 9, Section 9.1</div>
+  <h1>A tree tells you why; a forest only votes</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Pick a data set and a model</h2>
+      <p>A glass-box model is one you can read: its structure and its numbers say how it turns inputs into a prediction. A black-box model may predict just as well, but its workings are too big or too tangled to follow. Every model on this page is trained in your browser on the notebook's data.</p>
+      <p>The Iris data has 150 flowers of three species, each measured four ways. The breast cancer data has 569 tumors, each described by 30 measurements and labeled malignant or benign.</p>
+      <div class="seg" role="group" aria-label="Data set" data-role="dataset">
+        <button type="button" data-ds="iris" aria-pressed="true">Iris flowers</button>
+        <button type="button" data-ds="bc" aria-pressed="false">Breast tumors</button>
+      </div>
+      <div class="seg" role="group" aria-label="Model" data-role="model">
+        <button type="button" data-model="glass" aria-pressed="true">Glass box</button>
+        <button type="button" data-model="black" aria-pressed="false">Black box</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Pick a test example</h2>
+      <p>Step through the test set. The figure shows the model's prediction for this example, and how it got there.</p>
+      <div class="btnrow">
+        <button class="resample ghost" type="button" data-role="prev">Previous</button>
+        <button class="resample" type="button" data-role="next">Next</button>
+        <span class="readout" data-out="exlabel">–</span>
+      </div>
+      <label>Test example
+        <input type="range" min="0" max="22" step="1" value="0" data-role="example" aria-label="Test example"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Read the glass box</h2>
+      <p>On Iris, the glass box is the decision tree of Listing 9.1. Each leaf must hold at least 40 training flowers, so it has only three leaves, and each path from the top to a leaf is a rule you can say aloud. The highlighted path is the one your flower takes, and the right panel shows the same two splits as lines through the petal measurements. It uses only petal length and petal width.</p>
+      <p>On breast tumors, the glass box is the logistic regression of Listing 9.2. Each measurement is standardized, multiplied by its coefficient, and added to the intercept. The waterfall shows those terms for your tumor, largest first, and where they sum to. Every bar is an exact part of the prediction.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Open the black box</h2>
+      <p>Switch to the random forest. It is 100 decision trees, each grown on a bootstrap sample of the training set until its leaves are pure, and each split chooses among a few measurements picked at random. Watch the votes come in. The prediction is the average of the trees' votes.</p>
+      <p>Nothing is hidden: you can trace any tree with the slider or by clicking its square. But the forest asks <span data-out="nodes">–</span> questions in all, and each tree asks different ones in a different order. There is no single rule to read off, which is what makes it a black box.</p>
+      <label>Trace tree <strong data-out="treeno">1</strong> of 100
+        <input type="range" min="1" max="100" step="1" value="1" data-role="tree" aria-label="Tree to trace"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">5</span>Compare their accuracy</h2>
+      <p>The lower chart scores both models on the same test set. On Iris, the forest is more accurate than the three-leaf tree: <span data-out="iris-cmp">–</span>. On breast tumors, the order flips: <span data-out="bc-cmp">–</span>. A black box is not automatically more accurate, so it is worth checking whether a model you can read does as well.</p>
+      <p class="aside">About this demo: the models are trained here rather than in Python. The decision tree reproduces the notebook's tree exactly. At the root, splitting on petal width at 0.8 cm and on petal length at 2.45 cm separate the training flowers in the same way; scikit-learn breaks such ties at random, and this page always takes petal width, as the notebook's tree does. The notebook does not fix the seed of the breast cancer split; here it is <code>random_state=42</code>. The logistic regression is solved to the optimum of scikit-learn's L1 problem with C = 1, and its coefficients match scikit-learn's to within 0.001 when scikit-learn is run to convergence. With the notebook's setting of 5,000 iterations, scikit-learn's saga solver stops short of the optimum, so some of its coefficients differ. The notebook's chart is titled "odds of positive breast cancer diagnosis", but in this data set label 1 means benign, so this page says benign. The random forest uses scikit-learn's default settings with this page's own random seed, so its trees are not the same as scikit-learn's.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch9.1-glassbox-vs-blackbox-models.ipynb">Open the notebook</a><a href="ch8.4-high-cardinality.html">Previous: high-cardinality features</a><a href="ch9.2-global-explainability.html">Next: global explainability</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="pred">–</span><span>predicted by the <span data-out="mname">–</span>, probability <strong data-out="prob">–</strong>.<br>Actual: <strong data-out="actual">–</strong></span></div>
+      <svg data-plot="trace" role="img" aria-label="How the chosen model reaches its prediction for the chosen example"></svg>
+      <p class="rule" data-out="rule" aria-live="polite"></p>
+    </div>
+    <div class="frame">
+      <h3>Test accuracy on this data set</h3>
+      <svg data-plot="compare" role="img" aria-label="Test accuracy of the glass-box model and the random forest"></svg>
+      <p class="minireadout" data-out="agree">–</p>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/glassbox-blackbox.js"></script>
+<script>EMData.load('ch9_1').then(d => initGlassBox(document.querySelector('.demo'), d));</script>
+</body>
+</html>

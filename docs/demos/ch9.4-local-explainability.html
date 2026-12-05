@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>9.4 Explain one customer · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .btnrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 4px; }
+  .btnrow .resample { margin-top: 0; }
+  .btnrow .resample.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .figure .frame .big { font-size: 52px; }
+  .minireadout { font: 500 14px/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  .key.yes { background: var(--class1); }
+  .key.no { background: var(--class0); }
+  select { font: 600 16px "Bricolage Grotesque", sans-serif; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; margin: 6px 0; }
+  @media (max-width: 900px) {
+    .figure .frame:first-child svg[data-plot="compare"] { max-height: 30vh; }
+    .figure .frame:first-child svg[data-plot="strip"] { max-height: 8vh; }
+    .figure .frame:first-child .big { font-size: 34px; }
+    .figure .frame:first-child .minireadout { font-size: 12px; margin-top: 2px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 9, Sections 9.4 and 9.5</div>
+  <h1>Explain one customer three ways</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Pick a customer</h2>
+      <p>This is the XGBoost model from Section 9.2, which predicts whether a bank customer will say yes to a term deposit. Global explanations say what the model relies on overall. Here you ask a narrower question: why did it give this customer this score?</p>
+      <p>The strip shows 40 test customers by the model's score, colored by what they actually said: <span class="key yes">yes</span> or <span class="key no">no</span>. Click one, or step through them from the lowest score to the highest. The page opens on test customer 3104, the notebook's example.</p>
+      <div class="btnrow">
+        <button class="resample ghost" type="button" data-role="prev">Lower score</button>
+        <button class="resample" type="button" data-role="next">Higher score</button>
+        <button class="resample ghost" type="button" data-role="nb">Customer 3104</button>
+      </div>
+      <p class="readout">Customer <strong data-out="pos">–</strong> by score.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Read the SHAP values</h2>
+      <p>SHAP (Listing 9.10) splits the prediction into one share per feature, using Shapley values from game theory. TreeSHAP computes them exactly for tree ensembles. The shares are in log-odds and add up, from the average prediction, to exactly the model's output for this customer. Bars to the right push toward yes; bars to the left push toward no.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Compare LIME</h2>
+      <p>LIME (Listing 9.9) works differently. It draws 5,000 random customers that resemble the training data, asks the model to score them, and fits a linear model that weights each one by how close it is to your customer. Its weights are that linear model's slopes, in probability: for a number such as nr.employed, the change in score per standard deviation; for a category such as contact, the effect of having this customer's value. They do not add up to the prediction.</p>
+      <p>LIME is random, so run it again with a different seed and the weights shift a little. Over the 40 customers, with this seed, LIME names the same three top features, <span data-out="lime-top">–</span>, for <strong data-out="lime-same">–</strong> of them. SHAP gives <strong data-out="shap-sets">–</strong> different top-three lists and <strong data-out="shap-first">–</strong> different features in first place. With the notebook's kernel width of 75, nearly every random customer counts as close, so LIME's model describes the model's behavior over the whole data more than near this one customer.</p>
+      <div class="seg" role="group" aria-label="LIME run" data-role="seed">
+        <button type="button" data-v="0" aria-pressed="true">LIME run 1</button>
+        <button type="button" data-v="1" aria-pressed="false">Run 2</button>
+        <button type="button" data-v="2" aria-pressed="false">Run 3</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Use a glass box instead</h2>
+      <p>An Explainable Boosting Machine (Listing 9.11) is a boosted ensemble built to be read. It learns one curve per feature, its shape function, plus curves for some pairs of features: 57 pairs here. Its log-odds for a customer are an intercept plus the values of the curves at the customer's values, so it explains itself: no LIME or SHAP needed. The lower chart shows the shape function for the feature you pick, with its uncertainty band and this customer's place on it.</p>
+      <label>Feature
+        <select data-role="feature" aria-label="Feature for the shape function"></select></label>
+      <p>Here the glass box gives up some accuracy and does better on the rare yes customers. On the test set the EBM has accuracy <span data-out="ebm-acc">–</span> against XGBoost's <span data-out="xgb-acc">–</span>, but its balanced accuracy is <span data-out="ebm-bac">–</span> against <span data-out="xgb-bac">–</span>, and it finds <span data-out="ebm-rec">–</span> of the yes customers against XGBoost's <span data-out="xgb-rec">–</span>. Its score is its own, so it can differ from XGBoost's for the same customer.</p>
+      <p class="aside">About this demo: the numbers come from the notebook's saved XGBoost model (<code>data/ch09/</code>), rerun with <code>tools/demo_data/ch9_4.py</code> for 40 test customers: the notebook's example 3104, the three customers it picks out in cell 5 (26, 14 and 1220), and 9 drawn at random (seed 0) from each of the four combinations of predicted and actual answer. LIME uses the notebook's settings; the notebook does not fix LIME's seed, so the three runs use seeds 1, 2 and 3. The EBM is retrained exactly as in the notebook and gets the same test scores. It has 76 terms: 19 features and 57 pairs.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch9.4and9.5-black-box-methods-for-local-explainability-and-glass-box-methods.ipynb">Open the notebook</a><a href="ch9.2-global-explainability.html">Previous: global explainability</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="score">–</span><span>XGBoost's score for yes (it predicts <strong data-out="verdict">–</strong>).<br>Test customer <strong data-out="row">–</strong> said <strong data-out="actual">–</strong>.</span></div>
+      <svg data-plot="strip" role="img" aria-label="40 test customers placed by the model's score; the chosen one is ringed"></svg>
+      <svg data-plot="compare" role="img" aria-label="LIME weights and SHAP values for the chosen customer, one row per feature"></svg>
+      <p class="minireadout" data-out="shap-note">–</p>
+      <p class="minireadout" data-out="lime-note">–</p>
+    </div>
+    <div class="frame">
+      <svg data-plot="ebm" role="img" aria-label="Shape function of the chosen feature in the Explainable Boosting Machine"></svg>
+      <p class="minireadout" data-out="ebm-note">–</p>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/local-explainability.js"></script>
+<script>EMData.load('ch9_4').then(d => initLocalExplainability(document.querySelector('.demo'), d));</script>
+</body>
+</html>
