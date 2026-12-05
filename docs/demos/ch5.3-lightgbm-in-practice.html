@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>5.3 and 5.4 LightGBM in practice · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .figure .seg { margin-bottom: 6px; }
+  .figure .seg button { padding: 5px 12px; font-size: 14px; }
+  @media (max-width: 900px) { .figure .frame:first-child .seg { display: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 5, Sections 5.3 and 5.4</div>
+  <h1>Three dials that decide when boosting stops helping</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step" data-step="lr">
+      <h2><span class="n">1</span>Pick a learning rate</h2>
+      <p>These are LightGBM results on the notebook's breast cancer data: 569 tumors, 30 features each, labeled benign or malignant. Every model boosts stumps, trees with one split. The upper chart shows 5-fold cross-validated cross entropy, a loss where lower is better, after each of 100 rounds. Move the slider. At 0.1 the loss is still 0.327 after 10 rounds and reaches its lowest point only at round 99. At 1.0 it bottoms out at round 25 and then climbs to 0.166 by round 100: the model has started to overfit.</p>
+      <p>The lower chart is the notebook's Listing 5.4: error after 10 rounds, averaged over 10 folds. Training error falls as the learning rate rises, from 6.0% at 0.1 to 1.7% at 1.0, with small bumps. Validation error is noisier; it is lowest at 0.9 (4.2%).</p>
+      <label>Learning rate: <strong data-out="lr">0.3</strong>
+        <input type="range" min="0" max="9" step="1" value="2" data-role="lr" aria-label="Learning rate"></label>
+    </section>
+    <section class="step" data-step="early">
+      <h2><span class="n">2</span>Set the patience for early stopping</h2>
+      <p>Now LightGBM trains up to 50 stumps and checks the validation set after each round. Early stopping ends training once the validation score has gone a set number of rounds, the patience, without improving, and keeps the best round. Here the score is AUC, as in Listing 5.6.</p>
+      <p>With a patience of 1 to 3, training stops by round 7 and keeps only 4 trees, at 9.6% validation error. With 5 or more, it keeps 27 trees, at 3.5%. Training all 50 trees without stopping gives 4.4%. Too little patience stops too early; more patience costs only the extra rounds in the shaded band.</p>
+      <label>Patience (early_stopping_rounds): <strong data-out="patience">5</strong>
+        <input type="range" min="1" max="20" step="1" value="5" data-role="patience" aria-label="Patience in rounds"></label>
+      <p class="readout">Trees kept <strong data-out="kept">–</strong> · Rounds trained <strong data-out="trained">–</strong> · Validation error <strong data-out="es-val">–</strong></p>
+    </section>
+    <section class="step" data-step="focal">
+      <h2><span class="n">3</span>Bend the loss with focal loss</h2>
+      <p>The upper chart shows the loss for one example as the model grows more confident in the right answer. The dashed line is the log loss LightGBM uses by default. Focal loss multiplies it by (1 − p)^γ, which shrinks the loss of examples the model already gets right much more than the loss of hard ones. Raise γ and watch the curve flatten on the right. At γ = 2, an example predicted at 0.9 keeps 1% of its log loss, while one at 0.3 keeps 49%.</p>
+      <label>γ (gamma): <strong data-out="gamma">2</strong>
+        <input type="range" min="0" max="10" step="0.5" value="2" data-role="gamma" aria-label="Focal loss gamma"></label>
+      <p>In the notebook, a model trained with focal loss (γ = 2, 20 stumps, learning rate 0.25) gets <strong data-out="focal-acc">–</strong> validation examples right; the same model with log loss gets <strong data-out="std-acc">–</strong>. One example is too small a gap to call either loss better on this data.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Put the dials together</h2>
+      <p>A lower learning rate needs more rounds, and early stopping finds how many. Use validation data, not the test set, to set both. Focal loss is worth trying when a few hard examples matter more than many easy ones.</p>
+      <p class="aside">About this demo: the results were computed ahead of time with LightGBM 4.7 using the notebook's code, data splits and seeds; nothing is trained in your browser except the early stopping rule, which the page applies to the saved validation scores (it gives the same result as LightGBM for every patience from 1 to 20). The notebook draws the cross-validated loss curve for one learning rate, 0.25; here it is drawn for each of the ten learning rates of Listing 5.4, with LightGBM's cv seed set to 42.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch5.3and5.4-practical-boosting-with-lightgbm.ipynb">Open the notebook</a><a href="ch5.2-gradient-boosting.html">Previous: gradient boosting</a><a href="ch5.5-document-retrieval.html">Next: document retrieval</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="seg" role="group" aria-label="Chart">
+        <button type="button" data-view="lr" aria-pressed="true">Learning rate</button>
+        <button type="button" data-view="early" aria-pressed="false">Early stopping</button>
+        <button type="button" data-view="focal" aria-pressed="false">Focal loss</button>
+      </div>
+      <div class="bigline"><span class="big" data-out="big">–</span><span data-out="bigtext"></span></div>
+      <h3 data-out="h-main"></h3>
+      <svg data-plot="main" role="img" aria-label="Chart for the current step"></svg>
+    </div>
+    <div class="frame">
+      <h3 data-out="h-side"></h3>
+      <svg data-plot="side" role="img" aria-label="Second chart for the current step"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/lightgbm-practice.js"></script>
+<script>EMData.load('ch5_3').then(d => initLightGBMPractice(document.querySelector('.demo'), d));</script>
+</body>
+</html>
