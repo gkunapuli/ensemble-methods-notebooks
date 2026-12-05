@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>7.1 Loss functions for regression · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .btnrow .resample { margin-top: 0; }
+  .btnrow .resample.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .model-toggle .mscore { font-size: 13px; }
+  .key.sq { background: var(--m-gpr); }
+  .key.abs { background: var(--m-dtr); }
+  .key.hub { background: var(--m-krr); }
+  .key.poi { background: var(--m-mlp); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 7, Section 7.1</div>
+  <h1>One far-off point, four different pulls</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Fit four models to the same counts</h2>
+      <p>The 30 points are counts, drawn as in the notebook's Poisson example: x is between 0 and 1.5, and y comes from a Poisson distribution with mean e<sup>x + 0.8</sup>. Four models are fitted to them. Each one minimizes a different loss.</p>
+      <p><span class="key sq">Squared error</span>, <span class="key abs">absolute error</span> and the <span class="key hub">Huber loss</span> each fit a straight line. <span class="key poi">Poisson</span> regression fits a curve, e<sup>a + bx</sup>, because it models the log of the mean count. Every fit is exact and is redone each time a point moves. Switch models on and off here.</p>
+      <div data-role="models" aria-label="Models to show"></div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Pull one point away</h2>
+      <p>The ringed point is the one on the far right, a count of 9. Drag it, or any other point, up or down. You can also use the sliders. Dashed lines show where each fit was before you moved anything, and the buttons above say how far each fit has moved on average.</p>
+      <p>Press "Make it an outlier" to lift the ringed point to 35. The squared-error line tilts toward it and moves 1.19 on average. The Poisson curve moves about as much, also 1.19, most of all at the right end. The absolute-error and Huber lines do not move at all.</p>
+      <div class="btnrow">
+        <button class="resample" type="button" data-role="outlier">Make it an outlier</button>
+        <button class="resample ghost" type="button" data-role="reset">Put all points back</button>
+      </div>
+      <label>Point: <strong data-out="point">–</strong>
+        <input type="range" min="1" max="30" step="1" value="30" data-role="point" aria-label="Which point to move"></label>
+      <label>Its count: <strong data-out="height">–</strong> (started at <span data-out="orig">–</span>)
+        <input type="range" min="0" max="40" step="0.1" value="9" data-role="height" aria-label="Count of the ringed point"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>See what the far point costs</h2>
+      <p>The lower chart shows how each loss charges the ringed point for its residual, the gap between its count and the model's prediction. The dots mark where each model's residual sits right now.</p>
+      <p>The squared error grows with the square of the gap, so one far point can outweigh many near ones, and the line gives way. The absolute error grows at a constant rate. Moving the point further away adds the same pull no matter how far it already is, so the line stays put as long as the point stays above it. The Huber loss is squared for gaps smaller than δ and grows at a constant rate after that, so once the point is more than δ away, the Huber line stops moving too.</p>
+      <label>Huber threshold δ: <strong data-out="delta">1</strong>
+        <input type="range" min="0" max="7" step="1" value="2" data-role="delta" aria-label="Huber threshold delta"></label>
+      <p>Change δ with the point at 35. A small δ makes the Huber line behave like the absolute-error line. A large δ makes it behave like the squared-error line: at δ = 10 it moves 0.45 on average.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Counts are not symmetric</h2>
+      <p>The Poisson loss is the only lopsided curve. It rises without limit as the prediction drops toward zero, and grows more slowly when the prediction is too high. Poisson regression is built for counts, whose spread grows with their mean. It is not built to ignore outliers: on these points it gives way to the far point about as much as the squared error does.</p>
+      <p>Each fit is checked against scikit-learn on the same points: LinearRegression for squared error, QuantileRegressor at the median for absolute error and PoissonRegressor without regularization agree to within 0.000000000001 on the starting data, with the outlier at 0, 10, 20, 35 and 40, and with two other points moved. The Huber fits agree with a numerical minimizer of the same loss to within 0.0000001.</p>
+      <p class="aside">About this demo: the notebook fits PoissonRegressor and Ridge, both with a little regularization, to 500 points and compares their test errors. Here there are 30 points so you can move them, and no model is regularized, so each one is the exact minimizer of its loss. The squared, absolute and Huber losses come from Section 7.3.1. The Huber loss uses a fixed δ, as in the notebook's plot (scipy.special.huber); scikit-learn's HuberRegressor also estimates a scale, so it is not used here. For the Poisson model the lower chart shows half the Poisson deviance for the ringed point's count. Moved points can take counts that are not whole numbers.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch7.1-regression.ipynb">Open the notebook</a><a href="ch6.3-xgboost-in-practice.html">Previous: XGBoost in practice</a><a href="ch7.2-regression-ensembles.html">Next: ensembles for regression</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="sq-shift">–</span><span>average shift of the squared-error fit.<br>Absolute <span data-out="abs-shift">–</span> · Huber <span data-out="hub-shift">–</span> · Poisson <span data-out="poi-shift">–</span></span></div>
+      <svg data-plot="fit" role="img" aria-label="Count data with four fitted models. Drag a point to move it."></svg>
+    </div>
+    <div class="frame">
+      <h3>Loss of the ringed point by residual (Huber δ = <span data-out="delta2">1</span>)</h3>
+      <svg data-plot="loss" role="img" aria-label="Squared, absolute, Huber and Poisson losses as functions of the residual, with a dot for each model's current residual"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/regression-losses.js"></script>
+<script>initRegressionLosses(document.querySelector('.demo'));</script>
+</body>
+</html>

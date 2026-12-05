@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>7.4 Case study: demand forecasting · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .ctl { margin: 10px 0 4px; font: 15px "Bricolage Grotesque", sans-serif; }
+  .inline-plot { background: var(--wash); border-radius: 14px; padding: 12px; margin: 12px 0; }
+  .legend { font: 14px "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 0 0 6px; }
+  .legend .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); vertical-align: middle; }
+  .legend .dia { display: inline-block; width: 8px; height: 8px; border: 2px solid var(--ink); transform: rotate(45deg); vertical-align: middle; margin: 0 2px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 7, Section 7.4</div>
+  <h1>Boosted trees with a count loss predict bike demand best</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Predict casual riders per hour</h2>
+      <p>The data is the Capital Bikeshare data set: 17,379 hours, each with 11 features about the season, the time and the weather. The target is how many casual riders rented a bike in that hour. The notebook trains on 13,903 hours and tests on 3,476.</p>
+      <p>The target is a count, and it is skewed. In the training set the median hour has 17 riders, the mean is 36.0, and the busiest hour has 367. 1,257 training hours, 9.0%, have none. That shape is why the notebook tries Poisson and Tweedie losses.</p>
+      <div class="inline-plot">
+        <div class="seg" role="group" aria-label="Histogram scale">
+          <button type="button" data-hist="raw" aria-pressed="true">Riders</button>
+          <button type="button" data-hist="log" aria-pressed="false">log(1 + riders)</button>
+        </div>
+        <svg data-plot="hist" role="img" aria-label="Histogram of casual riders per hour in the training set"></svg>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Compare the model families</h2>
+      <p>The notebook trains 18 models in six families, each family with several losses. In the upper chart, each bar spans the scores of one family's losses, a tick marks each loss, and the dot marks the family's best.</p>
+      <p>The three linear models (GLMs) score between 0.447 and 0.465 test R². Stacking them reaches 0.534. Every tree ensemble scores 0.75 or more, except LightGBM with the Huber loss (0.691) and the quantile loss (0.637). The best model is XGBoost with the Tweedie loss, at 0.893.</p>
+      <p class="ctl">Score</p>
+      <div class="seg" role="group" aria-label="Metric">
+        <button type="button" data-metric="r2" aria-pressed="true">R²</button>
+        <button type="button" data-metric="mae" aria-pressed="false">MAE</button>
+        <button type="button" data-metric="mse" aria-pressed="false">MSE</button>
+      </div>
+      <p class="ctl">Data</p>
+      <div class="seg" role="group" aria-label="Data set">
+        <button type="button" data-set="Test" aria-pressed="true">Test</button>
+        <button type="button" data-set="Train" aria-pressed="false">Training</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Pick the loss within a family</h2>
+      <p>The lower chart shows every model. Within each boosting library the loss moves test R² a long way: from 0.637 to 0.889 for LightGBM and from 0.822 to 0.893 for XGBoost. In the stored run, Poisson and Tweedie are the two best losses in both libraries. They match the target, a count. Switch to MAE or MSE: the same four models lead.</p>
+      <p>Switch to the training data. The best boosting models fit the training hours much better than the test hours: XGBoost with Tweedie has a training R² of 0.942 against 0.893 on test, and LightGBM with Poisson 0.946 against 0.882. The GLMs score about the same on both.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Check how much the scores move</h2>
+      <p>Each model was trained twice: once for the book, and again when the notebook was last run, with newer library versions. The dots are the newer run and the hollow diamonds are the book's. The GLMs give identical scores in both runs. The random forests and Extra Trees move by 0.003 R² or less. Boosting moves more, up to 0.028 for XGBoost with squared error, and the stacked model moves 0.062. XGBoost with Tweedie is the best model in both runs.</p>
+      <p>The test set is a sample too. For the GLMs, the lines show 95% bootstrap intervals over 1,000 resamples of the test hours. For the Poisson GLM, test R² ranges from 0.411 to 0.512. The ensembles' test predictions were not saved, so their intervals cannot be computed here, but note that the top three models in the stored run are within 0.005 R² of each other (0.893, 0.889 and 0.888), about as much as those same models moved between runs (0.003 to 0.006).</p>
+      <p class="aside">About this demo: the parameter searches are not rerun here, because they are slow and the randomized searches have no fixed seed. Stored: every score shown as a dot is from data/ch07/case-study-results.csv, which the notebook wrote when it was last run, and every diamond is from the tables printed in the book. Recomputed: the train/test split, the histogram, and the three GLMs, whose grid searches are deterministic; refitting them gives exactly the stored scores. The bootstrap intervals come from those refitted GLMs. The notebook's final figure leaves out LightGBM with the quantile loss; it is included here.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch7.4-case-study-demand-prediction.ipynb">Open the notebook</a><a href="ch7.2-regression-ensembles.html">Previous: ensembles for regression</a><a href="ch8.1-categorical-encoding.html">Next: categorical encoding</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="big">–</span><span>best <span data-out="metric">test R²</span>, from <span data-out="best">–</span>.<br><span data-out="dir">higher is better</span></span></div>
+      <svg data-plot="families" role="img" aria-label="Range of scores within each model family"></svg>
+    </div>
+    <div class="frame">
+      <h3><span data-out="metric2">Test R²</span> of every model</h3>
+      <p class="legend"><span class="dot"></span> stored run &nbsp; <span class="dia"></span> book's run &nbsp; line with end marks: 95% bootstrap interval (GLMs, test R² and MAE)</p>
+      <svg data-plot="models" role="img" aria-label="Score of every model in the stored run and the book's run"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/demand-forecasting.js"></script>
+<script>EMData.load('ch7_4').then(d => initDemandForecasting(document.querySelector('.demo'), d));</script>
+</body>
+</html>
