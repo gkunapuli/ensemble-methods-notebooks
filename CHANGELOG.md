@@ -5,6 +5,9 @@ Changes to the companion notebooks since the book's publication. Newest first.
 ## Unreleased
 
 ### Interactive demos
+- Interactive demos for every remaining section, Chapters 2 to 9 (26 new pages, 28 in all; 6.3/6.4 and 6.5 share one demo, as do 9.2 and 9.3). Live demos train in the browser and were checked against scikit-learn or the notebook's own code; real-data demos use results precomputed by `tools/demo_data/` scripts or stored by the notebooks. Each page says where it differs from its notebook.
+- The front page and README now link every section to its demo. The guided tour runs from 1.3 to 9.4/9.5 with previous and next links on every page.
+- Links at the end of each demo wrap onto a second line on narrow screens.
 - Shared groundwork for the remaining demos: `docs/assets/lib/ml2d.js` (2D datasets and learners: trees with sample weights and feature subsampling, logistic regression, k-NN; the tree matches scikit-learn's on the same data), new chart helpers in `docs/assets/lib/plot.js` (decision-boundary map, line chart, bar chart), class colors for both themes in `site.css`, a loader for precomputed data (`docs/assets/lib/data.js`), a builder for precomputed demo data (`tools/demo_data/build_demo_data.py`, writing to `docs/data/`), and a guide for building demos (`tools/DEMOS.md`). Existing demos are unchanged.
 - Added a light/dark mode button to every page of the site. Pages follow the system setting until the reader picks a mode; the choice is remembered in that browser.
 - New demo: Section 1.3, fit vs. complexity (`docs/demos/ch1.3-fit-vs-complexity.html`). Readers switch between a decision tree and a kernel model, turn complexity up and down, and watch training and test R² over 10 random splits. The tour now starts here; README and front page link to it.
