@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>5.5 Case study: document retrieval · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 5, Section 5.5</div>
+  <h1>The best model here took 91 times longer to tune</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Rank documents for a query</h2>
+      <p>The data is LETOR MQ2008: 15,211 pairs of a web search query and a document, each described by 46 features. Each pair is labeled not relevant, somewhat relevant or highly relevant, and the task is to predict the label. The notebook holds out 3,043 pairs for testing, and keeps 20% of the rest to decide when to stop boosting.</p>
+      <p>One fact sets the scale. In the test set, 80.5% of pairs are not relevant, so a model that always says "not relevant" scores 80.5%. The dashed line marks it.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Compare four LightGBM models</h2>
+      <p>The notebook tunes each model with a randomized search over 20 settings, scored by 5-fold cross validation. The pale bars are the best cross-validation accuracy; the solid bars are test accuracy. Pick a model to highlight it.</p>
+      <div data-role="models" aria-label="Model to highlight"></div>
+      <p>The three boosting models land between 81.1% and 81.6% on the test set, 0.6 to 1.1 points above the always-"not relevant" baseline. DART is best. The random forest, at 79.5%, falls just below the baseline.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Count the cost</h2>
+      <p>The lower bars show how long each full search took when the notebook was last run: 100 cross-validation fits and one final fit. GBDT took 11.4 s and GOSS 11.6 s. The random forest took 61.4 s. DART took 1,030 s, about 17 minutes and 91 times as long as GBDT, for a third of a point more test accuracy than GBDT.</p>
+      <p>DART is slow here because LightGBM cannot stop it early: every DART fit trains all 1,000 rounds, while the other models stop once the validation loss has not improved for 25 rounds. GOSS trains each tree on a sample of the data; the notebook notes that this saves more time on much larger data sets than this one.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Watch them train</h2>
+      <p>The lower chart replays one fit of each tuned model, with validation log loss after every round. The rings mark the round each model keeps. GBDT keeps round 54 and GOSS round 19. DART's loss is lowest at round 38 and then climbs, but it trains to round 1,000 anyway. Its final model still has the best test accuracy: log loss and accuracy do not always agree.</p>
+      <button class="resample" type="button" data-role="replay">Replay training</button>
+      <p class="aside">About this demo: the parameter searches are not rerun here, because the DART search alone takes about 17 minutes. Accuracy and search times are the values the notebook saved (data/LightGBMMetrics.pickle). Times depend on the machine and will differ on yours. The training curves come from refitting each model once with the best settings the notebook found, on the notebook's data splits; each refit gives exactly the stored test accuracy.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch5.5-case-study-document-retrieval.ipynb">Open the notebook</a><a href="ch5.3-lightgbm-in-practice.html">Previous: LightGBM in practice</a><a href="ch6.1-newtons-method.html">Next: Newton's method</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="acc">–</span><span>test accuracy of <span data-out="name">–</span>.<br>Parameter search: <span data-out="time">–</span></span></div>
+      <svg data-plot="scores" role="img" aria-label="Cross-validation and test accuracy, and parameter search time, for four LightGBM models"></svg>
+    </div>
+    <div class="frame">
+      <h3>Validation log loss by boosting round, up to round <span data-out="round">1000</span></h3>
+      <svg data-plot="curves" role="img" aria-label="Validation log loss after each boosting round for the four models"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/document-retrieval.js"></script>
+<script>EMData.load('ch5_5').then(d => initDocumentRetrieval(document.querySelector('.demo'), d));</script>
+</body>
+</html>
