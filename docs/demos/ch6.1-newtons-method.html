@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>6.1 Newton's method for minimization · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .btnrow .resample { margin-top: 0; }
+  .resample.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  [data-role="presets"] .resample { font-size: 15px; padding: 7px 14px; }
+  [data-plot="surface"] { cursor: crosshair; }
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .key.nt { background: var(--m-mlp); }
+  .key.gd { background: var(--ensemble); }
+  .key.bad { background: var(--m-dtr); }
+  .key.min { background: var(--class0); }
+  .key.far { background: var(--m-knn); }
+  .seg { flex-wrap: wrap; margin: 6px 0 10px; }
+  .status { font: 500 15px/1.45 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  .figure .bigline .big { white-space: nowrap; }
+  @media (max-width: 900px) { .figure .frame:first-child .status { display: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 6, Section 6.1</div>
+  <h1>Newton jumps to the bottom of a bowl it draws itself</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Two ways down the same surface</h2>
+      <p>The map shows the Branin function from the notebook. Stronger blue is lower, and the crosses mark its four minima on the map. Both methods start at the square, (2, −5), as in the notebook. <span class="key gd">Gradient descent</span> (dashed) moves downhill along the gradient and picks each step's length with a line search. <span class="key nt">Newton's method</span> (solid) also uses the second derivatives, the Hessian matrix, to choose both the direction and the length of each step.</p>
+      <p>Press Run both. Newton stops after 3 steps. Gradient descent stops after 20. Both reach the minimum near (3.14, 2.27). The chart under the map shows the loss after each step.</p>
+      <div class="btnrow">
+        <button class="resample" type="button" data-role="play">Run both</button>
+        <button class="resample ghost" type="button" data-role="back">Step back</button>
+        <button class="resample ghost" type="button" data-role="step">One step</button>
+      </div>
+      <p class="readout">Start <strong data-out="start">–</strong> · Step <strong data-out="k">0</strong> · Newton stops after <strong data-out="nt-steps2">–</strong>, gradient descent after <strong data-out="gd-steps2">–</strong></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>See the bowl Newton draws</h2>
+      <p>At its current point, Newton builds a quadratic model of the surface from the gradient and the Hessian. The dashed purple rings are that model's contours, and the purple cross is its lowest point. Newton jumps straight to the cross. Step through with One step and watch the rings: near the minimum the model matches the true surface closely, so a couple of jumps land on it. Gradient descent knows only the slope, so it takes many shorter steps.</p>
+      <label class="check"><input type="checkbox" data-role="model" checked> Show Newton's quadratic model</label>
+      <p class="status" data-out="model"></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Find where Newton goes wrong</h2>
+      <p>Newton heads for the centre of its model whether that centre is a bottom or not. Pick the saddle trap, (5, 7). There the model is a saddle, curving up in one direction and down in the other, and Newton steps to the saddle's centre. After 4 steps it stops at a saddle point of the Branin function, (6.28, 1.10), where f = 19.602. The loss went from 45.5 down to 19.2 and then back up: Newton never checks that a step lowers the loss. From the same start, gradient descent reaches a minimum in 19 steps.</p>
+      <div class="btnrow" data-role="presets" aria-label="Starting points"></div>
+      <p>Change what the map shows. <strong>Bowl or not</strong> stripes the <span class="key bad">places</span> where the Hessian is not positive definite, so Newton's model there is not a bowl. <strong>Where Newton ends</strong> runs Newton from 4,900 starts on a grid and colours each start by where it stops: <span class="key min">a minimum on the map</span>, <span class="key bad">a saddle point</span> or <span class="key far">a minimum off the map</span>.</p>
+      <div class="seg" role="group" aria-label="What the map shows">
+        <button type="button" data-layer="height" aria-pressed="true">Height</button>
+        <button type="button" data-layer="curvature" aria-pressed="false">Bowl or not</button>
+        <button type="button" data-layer="ends" aria-pressed="false">Where Newton ends</button>
+      </div>
+      <p class="status" data-out="ends"></p>
+      <p>From each of the same 4,900 starts, gradient descent stops at a minimum. Newton is fast near a minimum and unreliable away from one. The third start, (−4, −5), shows a milder surprise: Newton reaches a different minimum from gradient descent, (−3.14, 12.27), in 4 steps.</p>
+      <p>Click the map to choose any start, or focus the map, move the start with the arrow keys, and press Enter to run.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Try a loss that is a true bowl</h2>
+      <p>Switch to the squared loss. It is the loss of the notebook's linear classifier on its 200 training points, and it is exactly quadratic. So Newton's model is the loss itself, and the first step lands on the minimum. The second step has length 0 and only confirms that Newton has stopped: 2 steps. Gradient descent takes 19. The notebook prints 3 and 20 because it counts the starting point too.</p>
+      <div class="seg" role="group" aria-label="Surface">
+        <button type="button" data-surface="branin" aria-pressed="true">Branin function</button>
+        <button type="button" data-surface="squared" aria-pressed="false">Squared loss</button>
+      </div>
+      <p>Newton boosting, in the next section, uses this idea for the logistic loss, whose second derivative is always positive, so every model is a bowl.</p>
+      <p class="aside">About this demo: both methods are the notebook's code. Newton takes the full step, w − H⁻¹g. Gradient descent uses the notebook's line search, scipy's <code>line_search</code>, rewritten for the browser. Each stops when a step moves less than 0.001, or after 100 steps. On the squared loss the line search fits a curve to a parabola, so its choice depends on rounding error; the page does the arithmetic in the same order as numpy to take the same steps. Checked against the notebook's functions in Python from 823 starts, 701 on the Branin map and 122 on the squared loss: every run takes the same number of steps and ends at the same point, to within 0.00000000001.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch6.1-newtons-method-for-minimization.ipynb">Open the notebook</a><a href="ch5.5-document-retrieval.html">Previous: document retrieval with LightGBM</a><a href="ch6.2-newton-boosting.html">Next: Newton boosting</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big"><span data-out="nt-steps">–</span> vs <span data-out="gd-steps">–</span></span><span>steps to stop: <span class="key nt">Newton</span> vs <span class="key gd">gradient descent</span></span></div>
+      <svg data-plot="surface" tabindex="0" role="img" aria-label="Contour map of the loss with the Newton and gradient descent paths. Click or use the arrow keys to move the starting point, then press Enter."></svg>
+      <p class="status"><span data-out="nt-end"></span><br><span data-out="gd-end"></span></p>
+    </div>
+    <div class="frame">
+      <h3>Loss after each step (log scale): <span class="key nt">Newton</span> and <span class="key gd">gradient descent</span></h3>
+      <svg data-plot="loss" role="img" aria-label="Loss after each step for both methods"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/newtons-method.js"></script>
+<script>initNewtonsMethod(document.querySelector('.demo'));</script>
+</body>
+</html>
