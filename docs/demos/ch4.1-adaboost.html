@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>4.1 and 4.2 AdaBoost, round by round · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .controls .resample { margin-top: 0; }
+  .controls .resample:disabled { opacity: 0.4; cursor: default; }
+  .resample.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+  .key.ens { background: var(--ensemble); }
+  .key.werr { background: var(--m-mlp); }
+  .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: center; }
+  .pair p { font: 15px/1.45 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  .pair strong { color: var(--ink); }
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 4, Sections 4.1 and 4.2</div>
+  <h1>Each round, the mistakes get heavier</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Start with equal weights</h2>
+      <p>You have 120 points in two interlocking moons. Every point starts with the same weight, 1/120. The weak learner is a decision stump: a tree with a single split, so it can only draw one straight line, parallel to an axis. No stump can separate the moons on its own.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Fit a stump to the weights</h2>
+      <p>The small map shows the stump for the current round. Its points are drawn at the size of the weights it was trained on, and the outlined points are the ones it gets wrong. Its weighted error ε is the total weight of those points. Its vote is α = ½ log((1 − ε) / ε), so a stump with lower error gets a bigger say.</p>
+      <p class="readout">Round <strong data-out="round2">1</strong> stump: misses <strong data-out="wrong">–</strong> points · ε = <strong data-out="stump-err">–</strong> · α = <strong data-out="alpha">–</strong></p>
+      <div class="controls">
+        <button class="resample ghost" type="button" data-role="back">Back</button>
+        <button class="resample" type="button" data-role="step">Next round</button>
+        <button class="resample ghost" type="button" data-role="play" aria-pressed="false">Play</button>
+        <button class="resample ghost" type="button" data-role="reset">Back to round 1</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Make the mistakes heavier</h2>
+      <p>After each round, AdaBoost multiplies the weight of every mistake by e<sup>α</sup> and the weight of every correct point by e<sup>−α</sup>, then rescales the weights so they add up to 1. On the large map, points are drawn at these new weights. Step through the rounds. The points that stumps keep getting wrong grow, so the next stump is pushed to get them right.</p>
+      <p class="readout">The heaviest point now has <strong data-out="maxw">–</strong> times its starting weight.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Add up the weighted votes</h2>
+      <p>The large map is the ensemble: every stump so far votes +1 or −1, and the votes are added up with weights α. The shading shows how lopsided the vote is. The lower chart follows two numbers per round: each stump's weighted error, and the ensemble's error on the training points. The stumps stay weak, with weighted errors between 0.14 and 0.40, yet the ensemble's training error falls to zero at round 14.</p>
+      <button class="resample" type="button" data-role="resample">Draw new data</button>
+      <p class="aside">About this demo: the notebook uses scikit-learn's <code>make_moons</code> with 200 points. Here the page draws 120 points with its own generator and runs 30 rounds. The AdaBoost code follows Listing 4.1. On the same 120 points, scikit-learn's <code>AdaBoostClassifier</code> with stumps and learning rate 1 gives the same training error in every round. Its estimator weights are twice the α shown here because it leaves out the ½, which does not change any prediction.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch4.1and4.2-sequential-ensembles-and-Adaboost.ipynb">Open the notebook</a><a href="ch3.4-sentiment-analysis.html">Previous: sentiment analysis</a><a href="ch4.3-adaboost-in-practice.html">Next: AdaBoost in practice</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="err">–</span><span>training error of the ensemble<br>after round <strong data-out="round">1</strong> of 30</span></div>
+      <svg data-plot="ensemble" role="img" aria-label="Weighted vote of all stumps so far, with points sized by their weights"></svg>
+    </div>
+    <div class="frame">
+      <div class="pair">
+        <svg data-plot="stump" role="img" aria-label="The current decision stump, with its mistakes outlined"></svg>
+        <div>
+          <h3>This round's stump</h3>
+          <p>Points at the weights it was trained on. Outlined points are its mistakes.</p>
+          <p>Weighted error ε = <strong data-out="stump-err2">–</strong><br>Vote α = <strong data-out="alpha2">–</strong></p>
+        </div>
+      </div>
+    </div>
+    <div class="frame">
+      <h3>Error per round: <span class="key werr">stump, weighted</span> <span class="key ens">ensemble, training</span></h3>
+      <svg data-plot="error" role="img" aria-label="Weighted error of each stump and training error of the ensemble, by round"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/ml2d.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/boosting.js"></script>
+<script src="../assets/adaboost-rounds.js"></script>
+<script>initAdaBoostRounds(document.querySelector('.demo'));</script>
+</body>
+</html>
