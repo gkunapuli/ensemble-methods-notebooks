@@ -53,7 +53,7 @@
   label { display: block; font: 15px "Bricolage Grotesque", sans-serif; }
   input[type=range] { width: 100%; accent-color: var(--ink); }
   .resample { font: 600 16px "Bricolage Grotesque", sans-serif; background: var(--ink); color: var(--bg); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; margin-top: 8px; }
-  .links { font: 16px "Bricolage Grotesque", sans-serif; display: flex; gap: 24px; }
+  .links { font: 16px "Bricolage Grotesque", sans-serif; display: flex; flex-wrap: wrap; gap: 6px 24px; }
   .links a { color: var(--ink); }
   @media (max-width: 900px) {
     .body { grid-template-columns: 1fr; gap: 24px; }
