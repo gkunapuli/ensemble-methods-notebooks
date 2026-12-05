@@ -39,7 +39,7 @@
     <section class="step">
       <h2><span class="n">1</span>Grow two ensembles side by side</h2>
       <p>These are the notebook's 150 training points from the two moons data, labeled <span class="key neg">−1</span> and <span class="key pos">+1</span>. Both ensembles add one stump, a tree with one split, at a time and minimize the same regularized logistic loss. On the left is <span class="key nt">Newton boosting</span>, on the right <span class="key gd">gradient boosting</span>. The dashed line is the split of the newest stump. Ringed points are on the wrong side of the boundary.</p>
-      <p>Tree 1 is the same in both. Before it, every score is 0, so every point has the same Hessian, 0.45, and Newton's residuals are the gradient residuals times 1/0.45, about 2.22. The same stump fits both sets, and the line search scales it to the same step. Both ensembles start at 16.0% training error and 22.0% test error.</p>
+      <p>Tree 1 is the same in both. Before it, every score is 0, so every point has the same Hessian, 0.45, and Newton's residuals are the gradient residuals times 1/0.45, about 2.22. The same split fits both sets. Newton's stump is 2.22 times taller, and the line search gives it a step 2.22 times smaller (1.04 against 2.30), so both ensembles make the same first update and start at 16.0% training error and 22.0% test error.</p>
     </section>
     <section class="step">
       <h2><span class="n">2</span>Divide the residuals by the Hessian</h2>
@@ -53,7 +53,7 @@
     </section>
     <section class="step">
       <h2><span class="n">3</span>Step through the trees</h2>
-      <p>Press Next tree or Play. For 13 trees the two ensembles make the same mistakes: 8.7% training error and 12.0% test error. Tree 14 of Newton boosting splits the first feature at 1.72, and its errors drop to 2.0% on the training set and 8.0% on the test set. Gradient boosting stays at 8.7% and 12.0% up to tree 25. After 25 trees the notebook prints the same test errors: 0.08 for Newton boosting and 0.12 for gradient boosting.</p>
+      <p>Press Next tree or Play. From tree 2 the two ensembles make the same mistakes: 8.7% training error and 12.0% test error. Gradient boosting moves first: at tree 8 its errors drop to 2.7% on the training set and 8.0% on the test set. Newton boosting follows at tree 9, with 2.0% and 8.0%, and then holds there. Gradient boosting's test error moves between 8.0% and 10.0% for a while and ends at 8.0%, with 1.3% training error. After 25 trees the notebook prints the same test errors: 0.08 for both methods.</p>
       <div class="btnrow">
         <button class="resample ghost" type="button" data-role="prev">Previous</button>
         <button class="resample" type="button" data-role="next">Next tree</button>
@@ -64,13 +64,13 @@
     </section>
     <section class="step">
       <h2><span class="n">4</span>Check the step sizes</h2>
-      <p>The notebook picks each stump's step with a line search. That search minimizes the squared error between the labels and the scores, not the logistic loss. From tree 13 on, it gives each gradient boosting stump a step smaller than 0.0001. The ensemble stops changing, so the residuals stay the same, and every later stump is the same stump with the same zero step. Newton boosting's steps also reach zero, from tree 22. Part of the gap between the two methods here comes from this line search.</p>
+      <p>The notebook picks each stump's step with a line search: it moves along the new stump to the point where the regularized logistic loss is lowest. Newton boosting's steps stay close to 1, between 0.71 and 1.40, because dividing by the Hessian already scales each stump to about the size of a full Newton step. Gradient boosting's residuals are not scaled, so the line search stretches them: its steps stay between 2.30 and 2.71. With this line search, both methods reach the same test error on this data.</p>
       <table class="steps-a" aria-label="Step sizes of the current tree">
         <tr><th></th><th>Step of this tree</th></tr>
         <tr><td><span class="key nt">Newton</span></td><td data-out="nb-a">–</td></tr>
         <tr><td><span class="key gd">Gradient</span></td><td data-out="gb-a">–</td></tr>
       </table>
-      <p class="aside">About this demo: it uses the notebook's data, train/test split, loss, residuals and line search. The stumps are fitted in your browser. The line search has a closed form here, so the page uses it in place of scipy's golden-section search. Checked against the notebook's code in Python: all 50 stumps split the same feature, with thresholds and leaf values within 0.00000002 and steps within 0.0000002, and the training and test errors match after every tree. The notebook shows residuals as 3D surfaces; here they are plotted against the margin.</p>
+      <p class="aside">About this demo: it uses the notebook's data, train/test split, loss, residuals and line search. The stumps are fitted in your browser. The page finds the line search's minimum with Newton's method in one variable, in place of scipy's golden-section search. Checked against the notebook's code in Python: the steps agree within 0.000001, and the training and test errors match after every tree for both methods. The notebook shows residuals as 3D surfaces; here they are plotted against the margin.</p>
       <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch6.2-newton-boosting.ipynb">Open the notebook</a><a href="ch6.1-newtons-method.html">Previous: Newton's method</a><a href="ch6.3-xgboost-in-practice.html">Next: XGBoost in practice</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
     </section>
   </div>

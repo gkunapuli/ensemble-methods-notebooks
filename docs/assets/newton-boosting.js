@@ -2,8 +2,9 @@
 // Follows Ch6.2-newton-boosting.ipynb, Listing 6.3: boosting stumps on the regularized logistic loss
 // L(y, F) = log(1 + exp(-yF)) + 0.1 F^2, labels -1 and 1, on the notebook's moons data and train/test split.
 // Newton boosting fits each stump to the Hessian-weighted residuals -g/He; gradient boosting fits it to -g.
-// The step for each stump is the notebook's line search, which minimizes ||y - (F + a h)||^2; it has a
-// closed form, a = <y - F, h> / <h, h>, which the page uses in place of scipy's golden-section search.
+// The step for each stump is the notebook's line search, which minimizes the same loss, sum L(y, F + a h),
+// over a. That function of a is convex, so the page finds its minimum with Newton's method in one
+// variable, in place of scipy's golden-section search.
 (function () {
   'use strict';
   const { fitTreeND } = window.EM2D;
@@ -21,6 +22,20 @@
   const grad = (y, F) => -y / (1 + Math.exp(y * F)) + 0.2 * F;
   const hess = (y, F) => Math.exp(y * F) / (1 + Math.exp(y * F)) ** 2 + 0.2;
 
+  // Line search: minimize sum_i L(y_i, F_i + a h_i) over the step a. The first and second derivatives
+  // in a are sums of the loss's gradient and Hessian times h_i and h_i^2; the second is always positive.
+  function lineSearch(y, F, h) {
+    let a = 0;
+    for (let it = 0; it < 100; it++) {
+      let d1 = 0, d2 = 0;
+      for (let i = 0; i < y.length; i++) { const Fi = F[i] + a * h[i]; d1 += grad(y[i], Fi) * h[i]; d2 += hess(y[i], Fi) * h[i] * h[i]; }
+      if (d2 <= 0) break;
+      const da = d1 / d2; a -= da;
+      if (Math.abs(da) < 1e-13 * Math.max(1, Math.abs(a))) break;
+    }
+    return a;
+  }
+
   // Listing 6.3, recording what each stage did
   function fitBoosting(X, y, nEstimators, useNewton) {
     const n = y.length, F = new Array(n).fill(0), stages = [];
@@ -29,9 +44,7 @@
       const r = useNewton ? g.map((gi, i) => -gi / He[i]) : g.map(gi => -gi);
       const h = fitTreeND(X, r, { maxDepth: 1, criterion: 'mse' });
       const hreg = X.map(h);
-      let num = 0, den = 0;
-      for (let i = 0; i < n; i++) { num += (y[i] - F[i]) * hreg[i]; den += hreg[i] * hreg[i]; }
-      const a = den > 0 ? num / den : 0;
+      const a = lineSearch(y, F, hreg);
       stages.push({ a, h, Fbefore: F.slice(), g, He, r });
       for (let i = 0; i < n; i++) F[i] += a * hreg[i];
     }
