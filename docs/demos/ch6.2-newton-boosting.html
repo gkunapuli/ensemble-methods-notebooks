@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>6.2 Newton boosting · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .btnrow .resample { margin-top: 0; }
+  .resample.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .key.nt { background: var(--m-mlp); }
+  .key.gd { background: var(--ensemble); }
+  .key.pos { background: var(--class1); }
+  .key.neg { background: var(--class0); }
+  .maps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .maps h3 { margin: 0 0 4px; }
+  .maps svg { border-radius: 8px; }
+  .maps .score { font: 500 14px/1.35 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 4px 0 0; }
+  .seg { margin: 4px 0 10px; }
+  table.steps-a { font: 15px "Bricolage Grotesque", sans-serif; border-collapse: collapse; margin: 6px 0 12px; }
+  table.steps-a td, table.steps-a th { padding: 3px 12px 3px 0; text-align: left; }
+  @media (max-width: 900px) { .maps .score { display: none; } .maps h3 { font-size: 13px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 6, Section 6.2</div>
+  <h1>Newton boosting divides each residual by the loss's curvature</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Grow two ensembles side by side</h2>
+      <p>These are the notebook's 150 training points from the two moons data, labeled <span class="key neg">−1</span> and <span class="key pos">+1</span>. Both ensembles add one stump, a tree with one split, at a time and minimize the same regularized logistic loss. On the left is <span class="key nt">Newton boosting</span>, on the right <span class="key gd">gradient boosting</span>. The dashed line is the split of the newest stump. Ringed points are on the wrong side of the boundary.</p>
+      <p>Tree 1 is the same in both. Before it, every score is 0, so every point has the same Hessian, 0.45, and Newton's residuals are the gradient residuals times 1/0.45, about 2.22. The same stump fits both sets, and the line search scales it to the same step. Both ensembles start at 16.0% training error and 22.0% test error.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Divide the residuals by the Hessian</h2>
+      <p>Gradient boosting fits each stump to the residuals −g, the negative gradient of the loss at each point. Newton boosting fits it to −g/He, where the Hessian He is the loss's second derivative, its curvature, at that point. The lower chart plots each training point's residual, times its label, against its margin y·F. A negative margin means the point is on the wrong side. <span class="key nt">Circles</span> are Newton's residuals and <span class="key gd">squares</span> are gradient boosting's; the lines show both for every margin.</p>
+      <p>The Hessian is largest, 0.45, at a margin of 0 and falls toward 0.2 away from it. Dividing by it enlarges every residual, and enlarges most the residuals of points far on the wrong side, where the gradient is also largest. At a margin of −2, Newton's residual is 4.2 and gradient boosting's is 1.28.</p>
+      <p>On the maps, each point's area shows the weight 1/He that Newton boosting multiplies its gradient by. In gradient boosting every weight is 1. Switch to residual size to see the residual each stump is fitted to.</p>
+      <div class="seg" role="group" aria-label="Point size">
+        <button type="button" data-size="weight" aria-pressed="true">Size by weight 1/He</button>
+        <button type="button" data-size="residual" aria-pressed="false">Size by residual</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Step through the trees</h2>
+      <p>Press Next tree or Play. For 13 trees the two ensembles make the same mistakes: 8.7% training error and 12.0% test error. Tree 14 of Newton boosting splits the first feature at 1.72, and its errors drop to 2.0% on the training set and 8.0% on the test set. Gradient boosting stays at 8.7% and 12.0% up to tree 25. After 25 trees the notebook prints the same test errors: 0.08 for Newton boosting and 0.12 for gradient boosting.</p>
+      <div class="btnrow">
+        <button class="resample ghost" type="button" data-role="prev">Previous</button>
+        <button class="resample" type="button" data-role="next">Next tree</button>
+        <button class="resample ghost" type="button" data-role="play">Play</button>
+      </div>
+      <label>Trees in each ensemble: <strong data-out="t2">1</strong>
+        <input type="range" min="1" max="25" step="1" value="1" data-role="stage" aria-label="Number of trees"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Check the step sizes</h2>
+      <p>The notebook picks each stump's step with a line search. That search minimizes the squared error between the labels and the scores, not the logistic loss. From tree 13 on, it gives each gradient boosting stump a step smaller than 0.0001. The ensemble stops changing, so the residuals stay the same, and every later stump is the same stump with the same zero step. Newton boosting's steps also reach zero, from tree 22. Part of the gap between the two methods here comes from this line search.</p>
+      <table class="steps-a" aria-label="Step sizes of the current tree">
+        <tr><th></th><th>Step of this tree</th></tr>
+        <tr><td><span class="key nt">Newton</span></td><td data-out="nb-a">–</td></tr>
+        <tr><td><span class="key gd">Gradient</span></td><td data-out="gb-a">–</td></tr>
+      </table>
+      <p class="aside">About this demo: it uses the notebook's data, train/test split, loss, residuals and line search. The stumps are fitted in your browser. The line search has a closed form here, so the page uses it in place of scipy's golden-section search. Checked against the notebook's code in Python: all 50 stumps split the same feature, with thresholds and leaf values within 0.00000002 and steps within 0.0000002, and the training and test errors match after every tree. The notebook shows residuals as 3D surfaces; here they are plotted against the margin.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch6.2-newton-boosting.ipynb">Open the notebook</a><a href="ch6.1-newtons-method.html">Previous: Newton's method</a><a href="ch6.3-xgboost-in-practice.html">Next: XGBoost in practice</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="t">1</span><span>tree<span data-out="plural"></span> in each ensemble.<br>Test error: Newton <strong data-out="nb-tst">–</strong>, gradient <strong data-out="gb-tst">–</strong></span></div>
+      <div class="maps">
+        <div><h3><span class="key nt">Newton boosting</span></h3><svg data-plot="nb" role="img"></svg><p class="score">Training error <span data-out="nb-trn">–</span></p></div>
+        <div><h3><span class="key gd">Gradient boosting</span></h3><svg data-plot="gb" role="img"></svg><p class="score">Training error <span data-out="gb-trn">–</span></p></div>
+      </div>
+    </div>
+    <div class="frame">
+      <h3>Residual × label against margin y·F, for the stumps just added</h3>
+      <svg data-plot="resid" role="img" aria-label="Residual times label against margin for each training point, Newton and gradient boosting"></svg>
+      <h3 style="margin-top:12px">Test error by number of trees: <span class="key nt">Newton</span> and <span class="key gd">gradient</span></h3>
+      <svg data-plot="err" role="img" aria-label="Test error after each tree for both ensembles"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/ml2d.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/newton-boosting.js"></script>
+<script>initNewtonBoosting(document.querySelector('.demo'));</script>
+</body>
+</html>
