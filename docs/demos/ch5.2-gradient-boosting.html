@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>5.2 Gradient boosting · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .btnrow .resample { margin-top: 0; }
+  .btnrow .resample.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .key.pos { background: var(--class1); }
+  .key.neg { background: var(--class0); }
+  .key.tree { background: var(--m-dtr); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 5, Section 5.2</div>
+  <h1>Each tree fits what the last ones missed</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Start from nothing</h2>
+      <p>You have 50 noisy points from a smooth curve. The ensemble starts by predicting 0 everywhere. Its residuals, the gaps between each point and the prediction, are shown in the lower panel: <span class="key pos">above</span> or <span class="key neg">below</span> zero. For the squared loss, the residuals are the negative gradient, so they say which way to move each prediction and how far.</p>
+      <p>Tree 1 is a stump, a tree with one split, fitted to those residuals. It is the <span class="key tree">thick red</span> step. The ensemble adds it scaled by the learning rate, the dashed red step. That moves the prediction from the dashed line to the thick line in the upper panel.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Fit what is left</h2>
+      <p>Press Next. The new residuals are what the first tree missed, and tree 2 is fitted to them. Keep going. The residuals shrink, the trees get smaller, and the prediction takes the shape of the curve. With the starting settings, the training error falls from 0.612 with no trees to 0.416 after one tree and 0.170 after ten.</p>
+      <div class="btnrow">
+        <button class="resample ghost" type="button" data-role="prev">Previous</button>
+        <button class="resample" type="button" data-role="next">Next tree</button>
+        <button class="resample ghost" type="button" data-role="play">Play</button>
+      </div>
+      <label>Trees in the ensemble: <strong data-out="stage2">1</strong>
+        <input type="range" min="1" max="100" step="1" value="1" data-role="stage" aria-label="Number of trees"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Change the learning rate and depth</h2>
+      <p>The lower chart scores every ensemble size on 300 test points from the same curve. With a learning rate of 0.3 and stumps, test error is lowest at 50 trees (0.123) and then edges up. Make the trees deeper and the ensemble fits faster and then overfits: with depth 3, training error is 0.001 at 50 trees while test error has risen to 0.197. A lower learning rate makes each tree count for less, so you need more of them: at 0.1 with stumps, test error is lowest at tree 99, close to the end.</p>
+      <label>Learning rate: <strong data-out="rate">0.3</strong>
+        <input type="range" min="0" max="6" step="1" value="3" data-role="rate" aria-label="Learning rate"></label>
+      <p style="margin:10px 0 6px;font:15px 'Bricolage Grotesque',sans-serif">Tree depth: <strong data-out="depth">1</strong></p>
+      <div class="seg" role="group" aria-label="Tree depth">
+        <button type="button" data-depth="1" aria-pressed="true">1</button>
+        <button type="button" data-depth="2" aria-pressed="false">2</button>
+        <button type="button" data-depth="3" aria-pressed="false">3</button>
+        <button type="button" data-depth="4" aria-pressed="false">4</button>
+      </div>
+      <p class="readout">Training error <strong data-out="trn">–</strong> · Test error <strong data-out="tst">–</strong> · Lowest test error at tree <strong data-out="best">–</strong></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Check it against scikit-learn</h2>
+      <p>The ensemble here is built in your browser. On the same 50 points, scikit-learn's GradientBoostingRegressor with a starting prediction of 0 gives the same training and test error after every tree, for learning rates 0.1, 0.3 and 1 and depths 1 to 4, to within 0.000000002.</p>
+      <p class="aside">About this demo: the notebook boosts stumps on the two-feature moons classification data, with labels −1 and 1. Here the data has one feature and a real-valued target so you can see each tree and every residual. The notebook also picks a step for each tree with a line search. With the squared loss that search returns 1 every time, because a tree's leaf values are already the best fit to the residuals. The learning rate here takes its place, as it does in scikit-learn. Errors are mean squared errors.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch5.2-gradient-boosting.ipynb">Open the notebook</a><a href="ch5.1-gradient-descent.html">Previous: gradient descent</a><a href="ch5.3-lightgbm-in-practice.html">Next: LightGBM in practice</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="stage">1</span><span>tree<span data-out="plural"></span> in the ensemble.<br>Learning rate <span data-out="rate2">0.3</span>, depth <span data-out="depth2">1</span></span></div>
+      <svg data-plot="boost" role="img" aria-label="Upper panel: data and the ensemble's prediction. Lower panel: residuals and the tree fitted to them."></svg>
+    </div>
+    <div class="frame">
+      <h3>Mean squared error by number of trees: <span class="key train">training</span> and <span class="key test">test</span></h3>
+      <svg data-plot="curve" role="img" aria-label="Training and test error as trees are added"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/gradient-boosting.js"></script>
+<script>initGradientBoosting(document.querySelector('.demo'));</script>
+</body>
+</html>
