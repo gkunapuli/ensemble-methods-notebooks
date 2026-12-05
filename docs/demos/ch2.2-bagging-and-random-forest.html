@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>2.2, 2.3 Bagging and random forests · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .panels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .panels figure { margin: 0; }
+  .panels figcaption { font: 13px/1.35 "Bricolage Grotesque", sans-serif; color: var(--muted); margin-top: 4px; }
+  .panels svg { border-radius: 8px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .resample.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); padding: 8px 16px; }
+  .resample:disabled { opacity: 0.45; cursor: default; }
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .minireadout { font: 500 14px/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  .minireadout strong { color: var(--ink); }
+  .key.vote { background: var(--ensemble); }
+  .key.one { background: var(--m-dtr); }
+  .figure .frame h3 + svg + h3 { margin-top: 12px; }
+  @media (max-width: 900px) { .panels figcaption { font-size: 11px; } }
+</style>
+<script src="../assets/lib/theme.js"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 2, Sections 2.2 and 2.3</div>
+  <h1>Jagged trees, smooth vote</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Draw a bootstrap sample</h2>
+      <p>You have 200 training points from two interleaved moons. Bagging trains each tree on its own bootstrap sample: 200 draws from those points, with replacement. Press Draw the next tree and watch the left panel. Larger dots were picked more than once. Hollow dots were not picked at all. On average a bootstrap sample leaves out about 37% of the points; the caption counts them for each tree.</p>
+      <div class="btnrow">
+        <button class="resample" type="button" data-role="step">Draw the next tree</button>
+        <button class="resample ghost" type="button" data-role="play" aria-pressed="false">Play</button>
+        <button class="resample ghost" type="button" data-role="restart">Start over</button>
+      </div>
+      <p class="readout">Drawing: <strong data-out="drawn">–</strong></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Each tree draws its own boundary</h2>
+      <p>Once the sample is drawn, a decision tree is trained on it and its boundary fades in. Each tree sees a different sample, so each boundary is jagged in different places. Deeper trees follow their own sample more closely.</p>
+      <label>Maximum tree depth: <strong data-out="depth">10</strong>
+        <input type="range" min="1" max="12" step="1" value="10" data-role="depth"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Let the trees vote</h2>
+      <p>The right panel colors each spot by the share of trees that vote for orange. Pale spots are close votes. Every test point goes to the majority. The accuracy chart tracks the vote's accuracy on 1,000 test points as trees are added, next to the average single tree. The vote pulls ahead within the first few trees and then levels off.</p>
+      <label>Number of trees: <strong data-out="T">25</strong>
+        <input type="range" min="1" max="100" step="1" value="25" data-role="trees"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Switch off the bootstrap</h2>
+      <p>Clear the box below. Now every bagged tree trains on the same 200 points and grows into the same tree. Their mistakes have a correlation of 1.00, and the vote is no better than one tree. The bootstrap is what makes the trees differ.</p>
+      <label class="check"><input type="checkbox" data-role="boot" checked> Bootstrap sampling</label>
+    </section>
+    <section class="step">
+      <h2><span class="n">5</span>Choose features at random</h2>
+      <p>A random forest adds a second source of randomness: each split may use only a random subset of the features. With two features here, each split gets one, chosen at random. Switch to Random forest. Each tree gets a little worse on its own, but the trees' mistakes are less alike. The correlation readout and the bars compare both methods on the same bootstrap samples. Mistakes that differ cancel out in the vote, so the forest's vote is often more accurate than bagging's. Draw new data a few times to check.</p>
+      <div class="seg" role="group" aria-label="Ensemble method">
+        <button type="button" data-mode="bag" aria-pressed="true">Bagging</button>
+        <button type="button" data-mode="rf" aria-pressed="false">Random forest</button>
+      </div>
+      <div><button class="resample" type="button" data-role="resample">Draw new data</button></div>
+      <p class="aside">About this demo: the notebook uses scikit-learn's <code>make_moons</code> with 300 points and noise 0.25, holds out a third for testing, and trains 500 trees of depth 10 or 12. Here the moons come from this site's own generator with a little more noise (0.3 in scikit-learn's units), 200 training points, 1,000 test points so that scores move less by chance, and at most 100 trees. The trees vote by majority, as in Listing 2.2; scikit-learn's classifiers average the trees' probabilities instead. Correlation is the average, over every pair of trees, of the correlation between their mistakes on the test points. On this data at depth 10, averaged over 20 seeds, the vote's accuracy matched scikit-learn's <code>BaggingClassifier</code> and <code>RandomForestClassifier</code> to within 0.01 at every ensemble size checked, from 1 to 100 trees, and the correlations matched to two decimals.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch2.2and2.3-bagging-and-random-forest.ipynb">Open the notebook</a><a href="ch1.4-model-averaging.html">Previous: model averaging</a><a href="ch2.5-breast-cancer.html">Next: breast cancer diagnosis</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="ens-acc">–</span><span>test accuracy of the vote of <span data-out="T2">25</span> trees.<br>One tree on its own: <strong data-out="one-acc">–</strong> on average</span></div>
+      <div class="panels">
+        <figure>
+          <svg data-plot="tree" role="img" aria-label="The newest tree's bootstrap sample and decision boundary"></svg>
+          <figcaption>Tree <span data-out="treenum">25</span>: accuracy <span data-out="tree-acc">–</span>, left out <span data-out="left-out">–</span> of 200 points</figcaption>
+        </figure>
+        <figure>
+          <svg data-plot="vote" role="img" aria-label="Share of trees voting for each class"></svg>
+          <figcaption>The vote of all trees so far</figcaption>
+        </figure>
+      </div>
+      <p class="minireadout">Correlation of the trees' mistakes: bagging <strong data-out="bag-corr">–</strong> · random forest <strong data-out="rf-corr">–</strong></p>
+    </div>
+    <div class="frame">
+      <h3>Test accuracy as trees are added: <span class="key vote">vote</span> and <span class="key one">average single tree</span></h3>
+      <svg data-plot="curve" role="img" aria-label="Test accuracy of the vote and of the average single tree by number of trees"></svg>
+      <h3>How alike are the trees' mistakes? (correlation; 1 means identical)</h3>
+      <svg data-plot="corr" role="img" aria-label="Correlation of the trees' mistakes for bagging and random forest"></svg>
+      <p class="readout">Vote accuracy with these trees: bagging <strong data-out="bag-acc">–</strong> · random forest <strong data-out="rf-acc">–</strong></p>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/ml2d.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/bootstrap-theatre.js"></script>
+<script>initBootstrapTheatre(document.querySelector('.demo'));</script>
+</body>
+</html>

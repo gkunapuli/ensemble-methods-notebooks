@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>2.5 Case study: breast cancer diagnosis · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .key.bag { background: var(--m-gpr); }
+  .key.rf { background: var(--m-krr); }
+  .key.xt { background: var(--m-mlp); }
+  .key.top { background: var(--m-krr); }
+  .key.rest { background: var(--plot-points); }
+  .minireadout { font: 500 14px/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  .minireadout strong { color: var(--ink); }
+  @media (max-width: 900px) { .minireadout { font-size: 12px; margin-top: 2px; } }
+  @media (max-width: 480px) { .seg button { padding: 8px 11px; font-size: 14px; } }
+</style>
+<script src="../assets/lib/theme.js"></script>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 2, Section 2.5</div>
+  <h1>Error drops as the forest grows</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Meet the data</h2>
+      <p>The breast cancer data set has 569 tumors. Each is described by 30 measurements of cell nuclei taken from a biopsy image, and labeled malignant or benign. As in the notebook, the data is split at random 20 times into 426 training and 143 test tumors. Every score on this page is the average over those 20 splits.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Pick an ensemble</h2>
+      <p>All three methods train decision trees on random samples and let them vote. They differ in how much randomness each tree gets. Bagging trains each tree on a random sample half the size of the training set, drawn with replacement. A random forest uses a bootstrap sample and lets each split choose from only 5 of the 30 measurements, picked at random. ExtraTrees also picks the split points at random.</p>
+      <div class="seg" role="group" aria-label="Ensemble method">
+        <button type="button" data-method="bag" aria-pressed="false">Bagging</button>
+        <button type="button" data-method="rf" aria-pressed="true">Random forest</button>
+        <button type="button" data-method="xt" aria-pressed="false">ExtraTrees</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Grow the ensemble</h2>
+      <p>Add trees from 2 to 19, or press the button to watch it happen. For all three methods, test error falls quickly over the first few trees and then levels off. The dashed line is the chosen method's training error. With 8 leaves per tree, ExtraTrees has the highest training error but a test error close to the others': its extra randomness keeps it from fitting the training set as closely.</p>
+      <label>Number of trees: <strong data-out="size">10</strong>
+        <input type="range" min="2" max="19" step="1" value="10" data-role="size"></label>
+      <button class="resample" type="button" data-role="grow" aria-pressed="false">Grow from 2 to 19 trees</button>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Change the size of each tree</h2>
+      <p>The notebook limits each tree by its number of leaves rather than its depth. With 2 leaves, each tree is a single split, and ExtraTrees, whose split points are random, does much worse than the others. With 16 or more leaves and 19 trees, random forest and ExtraTrees reach test errors of 4.4% to 4.6%, below bagging's 5.2%.</p>
+      <label>Maximum leaves per tree: <strong data-out="leaves">8</strong>
+        <input type="range" min="0" max="5" step="1" value="2" data-role="leaves" aria-label="Maximum leaves per tree"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">5</span>See which measurements matter</h2>
+      <p>The importance chart ranks the measurements by how much they reduce impurity across all the trees, and shows the top 12. Teal bars mark the 10 measurements most correlated with the diagnosis, which the notebook lists. Switch methods. Bagging gives most of the importance to a few measurements, led by worst perimeter. Random forest and ExtraTrees spread it more evenly, because each split can choose only among a few measurements and the others get their turn.</p>
+      <p class="readout">Top measurement: <strong data-out="top-name">–</strong> with <strong data-out="top-share">–</strong> of the importance. <strong data-out="overlap">–</strong> of the top 10 are among the 10 most correlated with the diagnosis.</p>
+      <p class="aside">About this demo: the numbers come from the notebook's Listing 2.5, rerun with <code>tools/demo_data/ch2_5.py</code>. The notebook varies ensemble size with 8 leaves per tree, and leaves with 10 trees; here every pair of settings is run, which took about three minutes. Two changes make the run repeat exactly: the random forest also gets the notebook's random seed, and the seed restarts at 4190 for each leaf setting, so every setting sees the same 20 splits. At 8 leaves, the test errors are within 1.3 percentage points of the notebook's saved results at every ensemble size. The importances are averaged over the 20 splits; Listing 2.7 instead trains one random forest of 50 trees with 24 leaves on one split. For bagging, they are the average of its trees' importances, since scikit-learn's <code>BaggingClassifier</code> does not report them.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch2.5-case-study-breast-cancer-diagnosis.ipynb">Open the notebook</a><a href="ch2.2-bagging-and-random-forest.html">Previous: bagging and random forests</a><a href="ch3.1-heterogeneous-ensembles.html">Next: heterogeneous ensembles</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="test">–</span><span>average test error.<br><span data-out="desc">Loading…</span>. Training error: <strong data-out="train">–</strong></span></div>
+      <svg data-plot="error" role="img" aria-label="Test error by number of trees for bagging, random forest and ExtraTrees"></svg>
+      <p class="minireadout">Test error: <span class="key bag">bagging</span> <strong data-out="te-bag">–</strong> · <span class="key rf">random forest</span> <strong data-out="te-rf">–</strong> · <span class="key xt">ExtraTrees</span> <strong data-out="te-xt">–</strong></p>
+    </div>
+    <div class="frame">
+      <h3>Feature importance, top 12: <span class="key top">top 10 by correlation with the diagnosis</span> <span class="key rest">others</span></h3>
+      <svg data-plot="importance" role="img" aria-label="Feature importances of the chosen ensemble"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/breast-cancer.js"></script>
+<script>initBreastCancer(document.querySelector('.demo'));</script>
+</body>
+</html>
