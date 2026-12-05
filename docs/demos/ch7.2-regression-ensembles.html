@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>7.2 and 7.3 Ensembles for regression · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 12px; }
+  .btnrow .resample { margin-top: 0; }
+  .btnrow .resample.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .ctl { margin: 10px 0 4px; font: 15px "Bricolage Grotesque", sans-serif; }
+  .model-toggle .mscore { font-size: 13px; }
+  .key.out { background: var(--class1); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 7, Sections 7.2 and 7.3</div>
+  <h1>The loss decides how much a bad point counts</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Start with some bad points</h2>
+      <p>You have 150 noisy points from the notebook's curve, the dashed line. 15 of them, 10%, have been lifted 1.5 to 3 units above it. They are the <span class="key out">ringed</span> points. Every model here is scored on 300 new points from the same curve without any outliers, so the score says how well a model recovers the curve.</p>
+      <p class="ctl">Share of outliers</p>
+      <div class="seg" role="group" aria-label="Share of outliers">
+        <button type="button" data-frac="0" aria-pressed="false">0%</button>
+        <button type="button" data-frac="0.05" aria-pressed="false">5%</button>
+        <button type="button" data-frac="0.1" aria-pressed="true">10%</button>
+        <button type="button" data-frac="0.2" aria-pressed="false">20%</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Average many trees</h2>
+      <p>A random forest trains each tree on a bootstrap sample of the points and averages the trees. With a single feature there is nothing to sample among the features, so here it is bagging. The thin line is the newest tree, and the faded points were left out of its sample. The thick line is the average so far.</p>
+      <p>The loss sets the split criterion and what each leaf predicts: the mean of its points for squared error, the median for absolute error. A median ignores how far an outlier is. With 10% outliers and depth 4, the squared-error forest has a test MSE of 0.121 after 100 trees. The absolute-error forest has 0.052.</p>
+      <div class="seg" role="group" aria-label="Ensemble">
+        <button type="button" data-ens="rf" aria-pressed="true">Random forest</button>
+        <button type="button" data-ens="gb" aria-pressed="false">Gradient boosting</button>
+      </div>
+      <div data-role="losses" aria-label="Loss function"></div>
+      <div class="btnrow">
+        <button class="resample" type="button" data-role="play">Play from tree 1</button>
+        <button class="resample ghost" type="button" data-role="prev">Previous</button>
+        <button class="resample ghost" type="button" data-role="next">Next tree</button>
+      </div>
+      <label>Trees: <strong data-out="t2">100</strong>
+        <input type="range" min="1" max="100" step="1" value="100" data-role="trees" aria-label="Number of trees"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Add trees one at a time</h2>
+      <p>Switch to gradient boosting. It starts from the mean (squared error) or the median (absolute error and Huber), and each tree fits the negative gradient of the loss: the residual for squared error, only its sign for absolute error, and the residual clipped at a threshold for Huber. The dashed line is the prediction before the newest tree. The learning rate is 0.1.</p>
+      <p>With depth 3 and squared error, test MSE is lowest at tree 12 (0.135) and then rises to 0.380 at tree 100, as later trees bend toward the outliers. Absolute error ends at 0.057. Huber ends at 0.160. Its threshold is not fixed: scikit-learn sets it at the 90th percentile of the absolute residuals in every round, so it depends on how many points are far off. With 5% outliers, Huber ends at 0.046.</p>
+      <p class="ctl">Tree depth: <strong data-out="depthv">4</strong></p>
+      <div class="seg" role="group" aria-label="Tree depth">
+        <button type="button" data-depth="1">1</button>
+        <button type="button" data-depth="2">2</button>
+        <button type="button" data-depth="3">3</button>
+        <button type="button" data-depth="4">4</button>
+        <button type="button" data-depth="5">5</button>
+        <button type="button" data-depth="6">6</button>
+      </div>
+      <p class="readout">Lowest test MSE at tree <strong data-out="best">–</strong></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Take the outliers away</h2>
+      <p>Choose 0%. Without outliers the loss matters much less: boosting with depth 3 ends at a test MSE of 0.025 with squared error, 0.026 with absolute error and 0.025 with Huber. Here, a robust loss costs little on clean data and saves a lot when outliers are present.</p>
+      <p>The ensembles are built in your browser and match scikit-learn on the same points. GradientBoostingRegressor with each of the three losses gives the same test MSE after every tree, for depths 1, 3 and 5 and 0%, 10% and 20% outliers, to within 0.000000000000001. For the random forest, each tree's bootstrap sample was passed to scikit-learn's DecisionTreeRegressor as sample weights, which is how RandomForestRegressor trains its trees; the averaged trees give the same test MSE for both criteria, depths 2, 4 and 6 and the same outlier shares, to the same precision.</p>
+      <p class="aside">About this demo: the notebook trains random forests and Extra Trees with squared and absolute error on the AutoMPG data, and LightGBM and XGBoost with Huber and pseudo-Huber losses. Here the data has one feature so you can see each fit, and outliers are added so the loss makes a visible difference. The notebook's curve and noise level are those of its Section 7.1 example. Extra Trees, LightGBM and XGBoost are left out; the boosting here is scikit-learn's GradientBoostingRegressor with its defaults (learning rate 0.1, Huber threshold at the 90th percentile). The random forest's bootstrap samples come from this page's random number generator, not NumPy's, so they are not the samples scikit-learn would draw with a given random_state. Errors are mean squared and mean absolute errors on the 300 clean test points.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch7.2-and7.3-parallel-and-sequential-ensembles-for-regression.ipynb">Open the notebook</a><a href="ch7.1-regression.html">Previous: loss functions for regression</a><a href="ch7.4-demand-forecasting.html">Next: demand forecasting</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="mse">–</span><span>test MSE of <span data-out="ens">–</span> with <span data-out="loss">–</span>, after <span data-out="t">100</span> tree<span data-out="plural">s</span>.<br>Test MAE: <span data-out="mae">–</span></span></div>
+      <svg data-plot="fit" role="img" aria-label="Training points, outliers, the true curve and the ensemble's prediction"></svg>
+    </div>
+    <div class="frame">
+      <h3>Test MSE by number of trees, one line per loss</h3>
+      <svg data-plot="curve" role="img" aria-label="Test mean squared error as trees are added, for each loss"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/regression-ensembles.js"></script>
+<script>initRegressionEnsembles(document.querySelector('.demo'));</script>
+</body>
+</html>
