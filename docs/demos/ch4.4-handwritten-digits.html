@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>4.4 Handwritten digit classification · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  /* Ten digit colors for this page only. Each digit is also drawn as its numeral, so color is never the only cue. */
+  :root {
+    --digit0: #1F77B4; --digit1: #E8710A; --digit2: #2CA02C; --digit3: #D62728; --digit4: #9467BD;
+    --digit5: #8C564B; --digit6: #D45DB0; --digit7: #6B7280; --digit8: #A3A30F; --digit9: #0F9DB0;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --digit0: #5DA5DA; --digit1: #FFA04D; --digit2: #5CC85C; --digit3: #F2615F; --digit4: #B596DB;
+      --digit5: #C49A8C; --digit6: #F3A6DC; --digit7: #B0B6C0; --digit8: #D9DA4A; --digit9: #4FD8E6;
+    }
+  }
+  :root[data-theme="dark"] {
+    --digit0: #5DA5DA; --digit1: #FFA04D; --digit2: #5CC85C; --digit3: #F2615F; --digit4: #B596DB;
+    --digit5: #C49A8C; --digit6: #F3A6DC; --digit7: #B0B6C0; --digit8: #D9DA4A; --digit9: #4FD8E6;
+  }
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .key.r06 { background: var(--m-krr); } .key.r08 { background: var(--m-mlp); } .key.r10 { background: var(--m-dtr); }
+  table.cv { border-collapse: collapse; font: 15px "Bricolage Grotesque", sans-serif; margin: 10px 0 12px; }
+  table.cv th, table.cv td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--edge); }
+  table.cv thead th { color: var(--muted); font-weight: 500; }
+  table.cv td.best { font-weight: 700; background: var(--wash); }
+  .viewer { display: flex; gap: 14px; align-items: center; margin: 10px 0; }
+  .viewer svg { width: 80px; flex: none; border: 1px solid var(--edge); }
+  .viewer p { font: 15px/1.4 "Bricolage Grotesque", sans-serif; margin: 0; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 4, Section 4.4</div>
+  <h1>Boosted trees split a map of digits into ten regions</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Flatten each digit to two numbers</h2>
+      <p>Each handwritten digit is an 8 × 8 image, so 64 numbers. t-SNE squeezes those down to two, placing similar images close together, and each digit forms its own cluster. The map shows all 1,797 digits: the 1,437 training digits as dots and the 360 test digits as their true label.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Add rounds of boosting</h2>
+      <p>AdaBoost with depth-2 trees learns from the two t-SNE coordinates. Every region, dot and numeral is colored by the digit the model predicts there. A ringed numeral is a test mistake: its color is not the color of its own digit. With one tree the model names only three digits, 0, 3 and 6, because a depth-2 tree has at most four leaves, and 69.7% of test digits are wrong. Add rounds and the other regions appear.</p>
+      <label>Rounds: <strong data-out="rounds">500</strong>
+        <input type="range" min="0" max="9" step="1" value="9" data-role="rounds" aria-label="Number of rounds"></label>
+      <p class="readout">Test error <strong data-out="err2">–</strong> · Training error <strong data-out="trnerr">–</strong></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Compare learning rates</h2>
+      <p>The lower chart shows test error after every round for the three learning rates the notebook tries, plus training error (dashed) for the one you pick. All three are below 5% at round 50. After round 100 every curve stays under 8% but moves up and down from round to round, so the curves alone do not pick a winner. That is why the notebook uses cross validation.</p>
+      <div class="seg" role="group" aria-label="Learning rate">
+        <button type="button" data-rate="0.6" aria-pressed="false">0.6</button>
+        <button type="button" data-rate="0.8" aria-pressed="true">0.8</button>
+        <button type="button" data-rate="1.0" aria-pressed="false">1.0</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Check the grid search's choice</h2>
+      <p>The notebook picks the number of trees and the learning rate with 5-fold cross validation on the training digits, scored by balanced accuracy. Learning rate 0.8 with 500 trees scores highest, as in the notebook. On the test digits that model gets 10 of 360 wrong, a 2.8% error.</p>
+      <table class="cv" data-role="cv" aria-label="Cross-validated balanced accuracy by learning rate and number of trees"></table>
+      <button class="resample" type="button" data-role="mistake">Show the next mistake</button>
+      <div class="viewer"><svg data-plot="digit" role="img" aria-label="The selected test digit as an 8 by 8 image"></svg><p data-out="mistake" aria-live="polite"></p></div>
+      <p class="aside">About this demo: the code follows the notebook. Two seeds are added so the data file comes out the same on every build: t-SNE and AdaBoost both use <code>random_state=13</code> (the notebook sets none), so the map differs from the book's figure. The notebook's plots show a random fifth of the digits; here every digit is drawn. The curves come from one 500-tree model per learning rate. AdaBoost adds trees one at a time, so its first N trees are the model with N trees.</p>
+      <p class="aside" data-out="status" hidden></p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch4.4-case-study-handwritten-digit-classification.ipynb">Open the notebook</a><a href="ch4.3-adaboost-in-practice.html">Previous: AdaBoost in practice</a><a href="ch4.5-logitboost.html">Next: LogitBoost</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="err">–</span><span>test error after <strong data-out="rounds2">500</strong> rounds<br>at learning rate <strong data-out="rate">0.8</strong></span></div>
+      <svg data-plot="map" role="img" aria-label="t-SNE map of the digits with the regions AdaBoost predicts for each digit"></svg>
+    </div>
+    <div class="frame">
+      <h3>Test error by round: <span class="key r06">0.6</span> <span class="key r08">0.8</span> <span class="key r10">1.0</span> · dashed: training · rounds on a log scale</h3>
+      <svg data-plot="error" role="img" aria-label="Test error by number of rounds for three learning rates"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/digits-boosting.js"></script>
+<script>initDigitsBoosting(document.querySelector('.demo'));</script>
+</body>
+</html>
