@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>8.3 Case study: income prediction · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .seg + .seg { margin-left: 6px; }
+  .segs { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+  .segs .seg + .seg { margin-left: 0; }
+  .key.hi { background: var(--class1); }
+  .key.lo { background: var(--class0); }
+  .key.oh { background: var(--m-gpr); }
+  .key.or { background: var(--m-knn); }
+  .key.te { background: var(--m-krr); }
+  .key.ot { background: var(--m-mlp); }
+  .legend .key { white-space: nowrap; }
+  .legend { font: 500 13px/1.8 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 4px 0 0; }
+  select { font: 15px "Bricolage Grotesque", sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--edge); border-radius: 6px; padding: 4px 6px; max-width: 100%; }
+  @media (max-width: 900px) { .figure .frame:first-child .legend { font-size: 11px; line-height: 1.6; } }
+  @media (max-width: 480px) { .seg button { padding: 7px 11px; font-size: 14px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 8, Section 8.3</div>
+  <h1>The ensemble matters more than the encoder</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Meet the data</h2>
+      <p>The adult census data describes 32,560 people with 14 features. Eight are categorical, from sex with 2 categories to native country with 42. The task is to predict who earns more than $50,000 a year; 24.1% do. Pick a feature to see how many people fall in each category and what share of them earn more.</p>
+      <label>Feature: <select data-role="feature" aria-label="Categorical feature"></select></label>
+      <p>Some categories carry a strong signal: 45% of people married to a civilian spouse earn more than $50,000, against 5% of those never married. Others are rare. Native country has a single person from the Netherlands, the kind of category that greedy target encoding leaks. Workclass, occupation and native country also have a "?" category for missing values, which every encoder treats as one more category.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Choose a score that sees both classes</h2>
+      <p>Since 75.9% of people earn $50,000 or less, a model that always says so is 75.9% accurate. Every model in the case study scores between 0.861 and 0.875 in test accuracy, which looks close to the best possible but is not far above that baseline. Balanced accuracy averages the accuracy on each class, so the always-no model gets 0.5. F1 looks only at how well the model finds the higher earners. Switch metrics and see how the spread between models grows.</p>
+      <div class="segs">
+        <div class="seg" role="group" aria-label="Metric">
+          <button type="button" data-metric="Acc" aria-pressed="false">Accuracy</button>
+          <button type="button" data-metric="B Acc" aria-pressed="true">Balanced</button>
+          <button type="button" data-metric="F1" aria-pressed="false">F1</button>
+        </div>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Compare encoders inside each ensemble</h2>
+      <p>The notebook pairs three ensembles with three encoders from category_encoders: one-hot, ordinal and greedy target encoding. Each pairing gets its own randomized search with 5-fold cross validation. In test balanced accuracy, the random forest ranges from 0.756 with ordinal encoding to 0.774 with target encoding. For LightGBM and XGBoost the three encoders are never more than 0.006 apart, and all six pairings score between 0.796 and 0.802, above every random forest.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Let CatBoost encode for itself</h2>
+      <p>CatBoost needs no encoder: you name the categorical columns and it applies ordered target statistics while it trains. It reaches 0.796 test balanced accuracy, level with the other boosting models. Switch to training scores. Every model scores higher on the data it trained on, by 0.017 to 0.032 in balanced accuracy, so none of them overfits badly.</p>
+      <div class="segs">
+        <div class="seg" role="group" aria-label="Data set">
+          <button type="button" data-split="Test" aria-pressed="true">Test set</button>
+          <button type="button" data-split="Train" aria-pressed="false">Training set</button>
+        </div>
+      </div>
+      <p class="aside">About this demo: the scores are the results the notebook stores in <code>data/ch08/case-study-results.csv</code>, from its December 2026 rerun with its full search settings; they are not recomputed. The notebook's train/test split and searches have no random seed, so a rerun gives slightly different numbers, and gaps of a few thousandths between models may not hold on another split. The category counts are computed from the notebook's data file with <code>tools/demo_data/ch8_3.py</code>; the notebook plots counts for three of the features.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch8.3-case-study-income-prediction.ipynb">Open the notebook</a><a href="ch8.1-categorical-encoding.html">Previous: encoding categories</a><a href="ch8.4-high-cardinality.html">Next: high-cardinality strings</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="big">–</span><span data-out="bigtext">Loading…</span></div>
+      <h3 data-out="h-scores"></h3>
+      <svg data-plot="scores" role="img" aria-label="Scores of each ensemble and encoder pairing"></svg>
+      <p class="legend">Encoder: <span class="key oh">● one-hot</span> <span class="key or">■ ordinal</span> <span class="key te">◆ greedy target</span> <span class="key ot">▲ ordered (CatBoost)</span></p>
+    </div>
+    <div class="frame">
+      <h3 data-out="h-counts"></h3>
+      <svg data-plot="counts" role="img" aria-label="Number of people in each category of the chosen feature"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/income-prediction.js"></script>
+<script>EMData.load('ch8_3').then(d => initIncomePrediction(document.querySelector('.demo'), d));</script>
+</body>
+</html>
