@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>3.2 Combining predictions by weighting · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .seg { flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+  .seg button { border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 6px; }
+  .wrow { display: grid; grid-template-columns: 11.5em minmax(0, 1fr) 2.6em; align-items: center; gap: 10px; font-size: 14px; margin: 2px 0; }
+  .wrow input { accent-color: var(--c); }
+  .wrow input:disabled { opacity: 0.35; }
+  .wval { text-align: right; font-variant-numeric: tabular-nums; }
+  .small { font: 14px/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font: 14px/1.35 "Bricolage Grotesque", sans-serif; }
+  td, th { padding: 4px 6px; text-align: left; border-bottom: 1px solid var(--edge); vertical-align: middle; }
+  th { font-weight: 600; color: var(--muted); font-size: 13px; }
+  .errors td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+  .errors tr.on td { font-weight: 700; color: var(--ink); }
+  .ds .num, .ds td:nth-child(2) { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ds tfoot td { font-weight: 600; border-bottom: 0; }
+  .pair { display: flex; flex-direction: column; gap: 2px; width: 100%; min-width: 60px; margin-bottom: 2px; }
+  .bar { display: block; height: 6px; border-radius: 3px; }
+  .bar.c0 { background: var(--class0); }
+  .bar.c1 { background: var(--class1); }
+  .ds .num { font-size: 12px; color: var(--muted); }
+  .ds tfoot .num { font-size: 14px; color: var(--ink); }
+  [data-plot="map"] { cursor: crosshair; border-radius: 8px; }
+  .legend { font: 13px/1.3 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  .links { flex-wrap: wrap; gap: 6px 22px; }
+  @media (max-width: 520px) { .wrow { grid-template-columns: 9em minmax(0, 1fr) 2.6em; } .ds th:nth-child(2), .ds td:nth-child(2) { display: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 3, Section 3.2</div>
+  <h1>Give some votes more weight</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Start from a plain vote</h2>
+      <p>These are the six models from Section 3.1, trained on the same 337 points. A majority vote counts every model once. On the map, the thick line is the combined boundary and ringed test points are the ones it gets wrong.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Pick a way to combine</h2>
+      <p>Accuracy weighting scores each model on the 150 validation points and gives it a weight in proportion to its accuracy. Entropy weighting, as in the notebook, gives each model a weight of 1 over the entropy of the labels it predicts on the validation points; it does not look at the true labels. Dempster-Shafer combines the models' probabilities instead of their votes. The dashed line is the majority vote, for comparison.</p>
+      <div class="seg" role="group" aria-label="Combination method">
+        <button type="button" data-method="majority" aria-pressed="true">Majority vote</button>
+        <button type="button" data-method="accuracy" aria-pressed="false">Accuracy</button>
+        <button type="button" data-method="entropy" aria-pressed="false">Entropy</button>
+        <button type="button" data-method="ds" aria-pressed="false">Dempster-Shafer</button>
+        <button type="button" data-method="custom" aria-pressed="false">Your weights</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Drag the weights yourself</h2>
+      <p>The sliders show the weights of the method you picked. Drag any of them to set your own. A model's vote counts in proportion to its weight, and the combined vote picks orange only if orange gets more than half of the total weight. A tie goes to blue, as in the notebook.</p>
+      <p>With a majority vote, logistic regression and naive Bayes together hold a third of the vote and make the same mistakes. Set both of their weights to 0 and the test error falls to 8.8%.</p>
+      <div data-role="weights"></div>
+      <p class="small" data-out="wnote"></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Look inside Dempster-Shafer</h2>
+      <p>First, each model gets a decision template for each class: its average output over the training points of that class. For a new point, each model's output is compared with its two templates. The closer it is to a template, the higher its proximity to that class. Proximities become beliefs, and the six models' beliefs are multiplied.</p>
+      <p>A proximity is never exactly 0 or 1, so no belief is 0 and no single model can decide the result alone. The probe starts on a test point where one model is completely sure and still loses. Click the map, or focus it and use the arrow keys, to move it.</p>
+      <p class="readout" data-out="ds-note"></p>
+      <div data-role="ds" aria-live="polite"></div>
+      <button class="resample" type="button" data-role="resample">Draw new data</button>
+      <p class="aside">About this demo: as in Section 3.1, the notebook's support vector machine and Gaussian process are replaced by kernel logistic regression and linear logistic regression, all trained in your browser on data drawn like the notebook's. The four combination functions follow Listings 3.3 to 3.7; given the same model outputs they return the same labels as the notebook's code. Dempster-Shafer follows the method of Rogova (1994) as presented by Kuncheva, Bezdek and Duin (2001), with the decision templates the printed listing left out. Without them, one model that outputs exactly 0 or 1 could overrule all the others.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch3.2-combining-predictions-by-weighting.ipynb">Open the notebook</a><a href="ch3.1-heterogeneous-ensembles.html">Previous: six different models</a><a href="ch3.3-stacking.html">Next: stacking</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="err">–</span><span>test error, <span data-out="method">Majority vote</span>: <strong data-out="wrong">–</strong> of 113 test points wrong.<br>Best single model: <strong data-out="best">–</strong></span></div>
+      <svg data-plot="map" tabindex="0" role="img" aria-label="Combined decision boundary with the test points. Click or use arrow keys to move the probe."></svg>
+      <p class="legend">Thick line: the combined boundary. Dashed: majority vote. Ringed points: combined prediction is wrong.</p>
+    </div>
+    <div class="frame">
+      <h3>Test error of each method</h3>
+      <table class="errors"><tbody data-role="errors"></tbody></table>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/ml2d.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/heterogeneous.js"></script>
+<script src="../assets/combining-by-weighting.js"></script>
+<script>initCombiningByWeighting(document.querySelector('.demo'));</script>
+</body>
+</html>
