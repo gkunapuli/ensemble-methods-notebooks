@@ -4,6 +4,15 @@ Changes to the companion notebooks since the book's publication. Newest first.
 
 ## Unreleased
 
+### Notebook fixes found while building the demos
+- `Ch2.5`: `BaggingClassifier(base_estimator=...)` is now `estimator=` (it failed on current scikit-learn whenever the saved results were missing). `data/ErrorVsNumEstimators.pickle` and `data/ErrorVsNumLeaves.pickle` regenerated.
+- `Ch3.2`: Listing 3.6 (entropy weighting) gives weight 0 to a model whose validation predictions are all one class (entropy 0), instead of dividing by zero.
+- `Ch4.5`: Listing 4.5 (LogitBoost) keeps p within [1e-10, 1 − 1e-10], so z no longer divides by zero on noisy labels. Predictions and errors on the notebook's data are unchanged.
+- `Ch6.2`: Listing 6.3's line search minimizes the regularized logistic loss being boosted, not the squared error to the labels. Previously the steps went to zero after about a dozen trees. Newton boosting and gradient boosting now both reach 8% test error (previously 8% and 12%).
+- `Ch6.5`: `data/XGBoostMetrics.pickle` regenerated; the committed copy was from 2023.
+- `Ch9.1`: Listing 9.2 flips the breast cancer labels so 1 means malignant. In scikit-learn's data 1 means benign, so the odds chart had every sign reversed.
+- `Ch9.4`: Listing 9.9 uses LIME's default settings. With `kernel_width=75` and `discretize_continuous=False`, LIME gave nearly the same top features for every customer.
+
 ### Interactive demos
 - Interactive demos for every remaining section, Chapters 2 to 9 (26 new pages, 28 in all; 6.3/6.4 and 6.5 share one demo, as do 9.2 and 9.3). Live demos train in the browser and were checked against scikit-learn or the notebook's own code; real-data demos use results precomputed by `tools/demo_data/` scripts or stored by the notebooks. Each page says where it differs from its notebook.
 - The front page and README now link every section to its demo. The guided tour runs from 1.3 to 9.4/9.5 with previous and next links on every page.
