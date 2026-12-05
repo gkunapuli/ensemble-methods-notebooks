@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>4.3 AdaBoost in practice · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .key.val { background: var(--m-dtr); }
+  .key.trn { background: var(--m-gpr); }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 4, Section 4.3</div>
+  <h1>Training error keeps falling. Validation error does not.</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Boost on noisy data</h2>
+      <p>You have 300 points in two moons that overlap, so no boundary can get every point right. AdaBoost with decision stumps trains for up to 200 rounds. The chart under the map shows training and validation error after every round, averaged over 10-fold cross validation: each tenth of the data is held out once while the model trains on the rest.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Change the number of rounds</h2>
+      <p>The page opens at 200 rounds with learning rate 1.0. Slide the rounds down and back up. Training error falls from 14.8% after one round to 3.3% after 200. Validation error falls from 17.7% to its lowest point, then rises again and ends at 11.0%. On the map, the boundary keeps adding small steps to fit the training points.</p>
+      <label>Rounds: <strong data-out="rounds">200</strong>
+        <input type="range" min="1" max="200" step="1" value="200" data-role="rounds"></label>
+      <p class="readout">Training error <strong data-out="trn">–</strong> · Validation error <strong data-out="val2">–</strong></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Stop early</h2>
+      <p>The ring on the chart marks the early stopping point: the first round with the lowest validation error. At learning rate 1.0 that is round 38, with 9.3% validation error. Stopping there gives a model with fewer stumps that does better on held-out data than the full 200.</p>
+      <p class="readout">Early stopping point: round <strong data-out="best">–</strong> · validation error <strong data-out="bestval">–</strong></p>
+      <button class="resample" type="button" data-role="stop">Go to the early stopping point</button>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Lower the learning rate</h2>
+      <p>The learning rate multiplies every stump's vote α, and with it how fast the sample weights change. Lower values take smaller steps, so the curves fall more slowly. At 0.1, training error after 200 rounds is 6.9% instead of 3.3%, and validation error ends at 9.7%, close to its lowest point. The lowest validation error itself hardly changes, from 9.0% to 9.3% across all ten rates. On this data a lower learning rate mainly leaves less room to overfit. The lower chart shows the lowest validation error for each learning rate, with its early stopping round above each square. It fills in while the page computes them (<span data-out="done">0</span> of 10 done).</p>
+      <label>Learning rate: <strong data-out="rate">1.0</strong>
+        <input type="range" min="0" max="9" step="1" value="9" data-role="rate"></label>
+      <p class="aside">About this demo: the notebook runs these experiments on the breast cancer data set (30 features). It picks the learning rate with 10 stumps (Listing 4.3) and the number of stumps from 5 to 45 at learning rate 1.0 (Listing 4.4). Here the data has two features so you can see the boundary, and the curves cover every number of rounds up to 200. The map shows a model trained on all 300 points. The learning rate works as in scikit-learn's <code>AdaBoostClassifier</code>; on the same 300 points it gives the same training error as scikit-learn in every round, for every learning rate on the slider.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch4.3-AdaBoost-in-practice.ipynb">Open the notebook</a><a href="ch4.1-adaboost.html">Previous: AdaBoost round by round</a><a href="ch4.4-handwritten-digits.html">Next: handwritten digits</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="val">–</span><span>validation error after <strong data-out="rounds2">200</strong> rounds<br>at learning rate <strong data-out="rate2">1.0</strong></span></div>
+      <svg data-plot="map" role="img" aria-label="AdaBoost decision boundary after the chosen number of rounds"></svg>
+    </div>
+    <div class="frame">
+      <h3>Error by round, 10-fold average: <span class="key trn">training</span> <span class="key val">validation</span></h3>
+      <svg data-plot="curves" role="img" aria-label="Training and validation error by number of rounds; the ring marks the early stopping point"></svg>
+    </div>
+    <div class="frame">
+      <h3>Lowest validation error by learning rate (label: its round)</h3>
+      <svg data-plot="rates" role="img" aria-label="Lowest validation error for each learning rate"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/ml2d.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/boosting.js"></script>
+<script src="../assets/adaboost-practice.js"></script>
+<script>initAdaBoostPractice(document.querySelector('.demo'));</script>
+</body>
+</html>
