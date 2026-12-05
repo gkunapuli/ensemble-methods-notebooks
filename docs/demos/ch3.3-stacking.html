@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>3.3 Combining predictions by meta-learning · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .legend, .small { font: 13px/1.35 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  svg text { font-family: "Bricolage Grotesque", sans-serif; }
+  .links { flex-wrap: wrap; gap: 6px 22px; }
+  .seg { flex-wrap: wrap; gap: 6px; border: 0; border-radius: 0; overflow: visible; }
+  .seg button { border: 2px solid var(--ink); border-radius: 999px; padding: 6px 14px; }
+  .key.own { background: var(--m-gpr); }
+  .key.tst { background: var(--m-dtr); }
+  .resample + .resample { margin-left: 8px; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 3, Section 3.3</div>
+  <h1>A model that learns whom to trust</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Turn predictions into features</h2>
+      <p>The six models from Section 3.1 each give a probability of orange for every training point. Those six numbers become a new set of features, the meta-features. A logistic regression, the meta-learner, trains on them and learns one weight per model. The strips show the meta-features, one column per training point, and the weights it learns.</p>
+      <div data-role="models" aria-label="Level-1 models used as features"></div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Stack without cross-validation</h2>
+      <p>In plain stacking, each model predicts the same points it was trained on. The decision tree and 3-nearest neighbors nearly memorize those points, so their strips look almost perfect. The meta-learner believes them: it gives the tree a weight of 2.9 and the kernel model only 0.8.</p>
+      <div class="seg" role="group" aria-label="How the meta-features are built">
+        <button type="button" data-mode="plain" aria-pressed="true">Plain stacking</button>
+        <button type="button" data-mode="cv" aria-pressed="false">Cross-validated stacking</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Build the features out of fold</h2>
+      <p>Cross-validated stacking splits the training points into 5 folds. For each fold, the models train on the other 4 folds and predict the held-out one, so no model predicts a point it has seen. Watch the strips fill in fold by fold. The tree's strip gets noisier, its weight drops to 0.8, and the kernel model's weight rises to 2.4. The final models are then refit on all the training points.</p>
+      <p class="small" data-out="fold" aria-live="polite"></p>
+      <button class="resample" type="button" data-role="replay">Replay the folds</button>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Measure the leak</h2>
+      <p>The lower chart compares two errors for each method: the error on the meta-features the meta-learner was trained on, and the error on the 113 test points. Plain stacking scores <strong data-out="plain-fit">–</strong> on its own features but <strong data-out="plain-tst">–</strong> on the test points. Its features leaked the training labels, so it looks better than it is. Cross-validated stacking scores <strong data-out="cv-fit">–</strong> on its out-of-fold features and <strong data-out="cv-tst">–</strong> on test: its estimate is honest, and its test error is lower.</p>
+      <p>Switch models off to see how the weights shift. Draw new data a few times. The gap is usually larger for plain stacking than for cross-validated stacking, but cross-validation does not lower the test error on every draw.</p>
+      <button class="resample" type="button" data-role="resample">Draw new data</button>
+      <p class="aside">About this demo: the six models are the ones from Section 3.1, trained in your browser; the notebook uses a support vector machine and a Gaussian process where this page uses kernel logistic regression and linear logistic regression. As in the notebook, the meta-features are probabilities, the meta-learner is logistic regression with C = 1, and cross-validation uses 5 stratified folds. Given the same meta-features, the meta-learner's weights match scikit-learn's to two decimals.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch3.3-combining-predictions-by-meta-learning.ipynb">Open the notebook</a><a href="ch3.2-combining-by-weighting.html">Previous: combining by weighting</a><a href="ch3.4-sentiment-analysis.html">Next: sentiment analysis</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="tst">–</span><span>test error, <span data-out="mode">plain stacking</span>.<br>Error on its own training features: <strong data-out="fit">–</strong></span></div>
+      <svg data-plot="map" role="img" aria-label="Decision boundary of the stacked model with the test points"></svg>
+      <p class="legend">Thick line: the stacked model. Dashed: <span data-out="dashed">cross-validated stacking</span>. Ringed points: wrong on test.</p>
+    </div>
+    <div class="frame">
+      <h3>What the meta-learner sees, and the weight it gives each model</h3>
+      <svg data-plot="strips" role="img" aria-label="Meta-features of the training points for each model, and the meta-learner's weights"></svg>
+    </div>
+    <div class="frame">
+      <h3>Error on <span class="key own">its own training features</span> and on <span class="key tst">test points</span></h3>
+      <svg data-plot="gap" role="img" aria-label="Errors of plain and cross-validated stacking"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/ml2d.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/heterogeneous.js"></script>
+<script src="../assets/stacking.js"></script>
+<script>initStacking(document.querySelector('.demo'));</script>
+</body>
+</html>

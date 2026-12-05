@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>3.1 Base estimators for heterogeneous ensembles · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .mini { margin: 0; transition: opacity 0.2s; }
+  .mini.off { opacity: 0.35; }
+  .mini figcaption, .vote, .legend { font: 500 13px/1.3 "Bricolage Grotesque", sans-serif; color: var(--muted); }
+  .mini figcaption { margin-bottom: 3px; color: var(--ink); }
+  .mini .err { color: var(--muted); display: block; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: baseline; }
+  .probe { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 14px; margin: 8px 0 4px; }
+  .vote strong { color: var(--k); }
+  .vote.off { opacity: 0.4; }
+  .legend { margin: 6px 0 0; }
+  .links { flex-wrap: wrap; gap: 6px 22px; }
+  [data-plot="map"] { cursor: crosshair; border-radius: 8px; }
+  @media (max-width: 900px) { .minis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (prefers-reduced-motion: reduce) { .mini { transition: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 3, Section 3.1</div>
+  <h1>Six models, six different boundaries</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Train six different learners</h2>
+      <p>The data are 600 points in two interleaving moons, as in the notebook. 337 points train the models, 150 are kept for validation in Section 3.2, and the 113 test points are drawn on the map. Six different learning algorithms each fit the same training points. Their test errors are on the buttons.</p>
+      <div data-role="models" aria-label="Models in the ensemble"></div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Compare their boundaries</h2>
+      <p>The small maps show each model on its own. The tree cuts the plane into boxes. Logistic regression can only draw a straight line. Nearest neighbors follows single points, and the kernel model bends smoothly around the moons. Different algorithms make different mistakes, and that is what a heterogeneous ensemble needs.</p>
+      <label>Decision tree depth: <strong data-out="depth">5</strong>
+        <input type="range" min="1" max="10" step="1" value="5" data-role="depth"></label>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>See where they disagree</h2>
+      <p>On the large map, each thin line is one model's boundary and the thick line is the majority vote. The shading shows the vote: strong where every model agrees, pale where they split. Ringed test points are the ones the models disagree on.</p>
+      <p>Click the map, or focus it and use the arrow keys, to see how each model votes at that spot. The number is the model's probability of orange.</p>
+      <div class="probe" data-role="probe" aria-live="polite"></div>
+      <p class="readout" data-out="probe-sum"></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Choose who votes</h2>
+      <p>With all six models, the vote has a 9.7% test error. That is not as good as the best model, the kernel model at 7.1%, but you would not know which model is best without testing them all. The vote is far from the worst model, at 16.8%.</p>
+      <p>Logistic regression and naive Bayes both draw nearly straight boundaries. All 18 test points that naive Bayes gets wrong, logistic regression also gets wrong. Switch both off and the vote improves. Voters that make the same mistakes add weight to those mistakes, not new information. Section 3.2 weights the voters instead of switching them off.</p>
+      <button class="resample" type="button" data-role="resample">Draw new data</button>
+      <p class="aside">About this demo: every model is trained in your browser. The notebook's support vector machine and Gaussian process are replaced by one kernel logistic regression (RBF kernel, γ = 1, C = 1), and a linear logistic regression is added. The tree, 3-nearest neighbors, random forest (25 trees of depth 3) and Gaussian naive Bayes match the notebook's settings. The data follow scikit-learn's make_moons with noise 0.25 and the notebook's split sizes, but the random draws differ, so the errors differ from the notebook's.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch3.1-base-estimators-for-heterogeneous-ensembles.ipynb">Open the notebook</a><a href="ch2.5-breast-cancer.html">Previous: breast cancer case study</a><a href="ch3.2-combining-by-weighting.html">Next: combining by weighting</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="vote-err">–</span><span>test error of the vote of <span data-out="count">6</span> models.<br>Single models: <strong data-out="best">–</strong> to <strong data-out="worst">–</strong>. Models disagree on <strong data-out="split">–</strong> of <span data-out="ntest">113</span> test points.</span></div>
+      <svg data-plot="map" tabindex="0" role="img" aria-label="Majority vote of the selected models, each model's boundary, and the test points. Click or use arrow keys to move the probe."></svg>
+      <p class="legend">Thick line: the vote. Thin lines: each model. Ringed points: models disagree.</p>
+    </div>
+    <div class="frame">
+      <h3>Each model on its own, with the training points</h3>
+      <div class="minis" data-role="small"></div>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/ml2d.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/heterogeneous.js"></script>
+<script src="../assets/heterogeneous-ensembles.js"></script>
+<script>initHeterogeneousEnsembles(document.querySelector('.demo'));</script>
+</body>
+</html>
