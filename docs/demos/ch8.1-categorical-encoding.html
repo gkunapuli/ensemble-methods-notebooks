@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>8.1 and 8.2 Encoding categorical features · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+  .controls .resample { margin-top: 0; }
+  .ghost { font: 600 15px "Bricolage Grotesque", sans-serif; background: transparent; color: var(--ink); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .figure .seg { flex-wrap: wrap; border-radius: 18px; margin-bottom: 6px; }
+  .figure .seg button { padding: 5px 11px; font-size: 14px; }
+  .key.yes { background: var(--class1); }
+  .key.no { background: var(--class0); }
+  .enc-table { width: 100%; border-collapse: collapse; font: 15px/1.2 "Bricolage Grotesque", sans-serif; }
+  .enc-table th, .enc-table td { padding: 3px 6px; text-align: left; border-bottom: 1px solid var(--edge); }
+  .enc-table thead th { font-weight: 600; color: var(--muted); font-size: 13px; }
+  .enc-table tbody th[scope="row"] { color: var(--muted); font-weight: 500; width: 2.4em; }
+  .enc-table tr.sec th { font-weight: 600; font-size: 13px; color: var(--muted); padding-top: 8px; border-bottom: 0; }
+  .enc-table select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--edge); border-radius: 6px; padding: 2px 4px; }
+  .yn { font: 600 13px "Bricolage Grotesque", sans-serif; border: 0; border-radius: 999px; padding: 3px 10px; cursor: pointer; color: var(--on-accent); min-width: 3.4em; }
+  .yn.yes { background: var(--class1); }
+  .yn.no { background: var(--class0); }
+  td.enc { min-width: 9.5em; white-space: nowrap; }
+  td.enc .num { display: inline-block; width: 2.6em; font-variant-numeric: tabular-nums; }
+  td.enc .track { display: inline-block; vertical-align: middle; width: calc(100% - 3em); max-width: 140px; height: 10px; background: var(--plot-grid); border-radius: 5px; overflow: hidden; }
+  td.enc .bar { display: block; height: 100%; }
+  td.enc .bar.yes { background: var(--class1); }
+  td.enc .bar.no { background: var(--class0); }
+  td.enc.pending { color: var(--muted); }
+  td.enc.leak { box-shadow: inset 0 0 0 2px var(--m-dtr); border-radius: 6px; }
+  td.ord { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .onehot { display: inline-flex; gap: 3px; }
+  .onehot .bit { display: inline-block; width: 1.4em; text-align: center; border-radius: 4px; background: var(--plot-grid); color: var(--muted); font-size: 13px; }
+  .onehot .bit.on { background: var(--ensemble); color: var(--bg); }
+  tr.current { background: color-mix(in srgb, var(--m-krr) 28%, transparent); }
+  tr.history { background: color-mix(in srgb, var(--m-krr) 12%, transparent); }
+  tr.newrow th[scope="row"] { font-style: italic; }
+  @keyframes flash { from { background: color-mix(in srgb, var(--m-knn) 55%, transparent); } to { background: transparent; } }
+  td.changed { animation: flash 1.2s ease-out; }
+  td.changed-static { outline: 2px dashed var(--m-knn); outline-offset: -2px; }
+  .playline { font: 500 14px/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); min-height: 1.4em; margin: 4px 0 0; }
+  .playline strong { color: var(--ink); }
+  .legend { font: 500 13px "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  @media (max-width: 900px) {
+    .figure .frame:first-child { max-height: 48vh; overflow-y: auto; }
+    .enc-table { font-size: 13px; }
+    .enc-table th, .enc-table td { padding: 2px 4px; }
+    td.enc { min-width: 7.5em; }
+    td.enc .track { max-width: 70px; }
+    .figure .seg button { padding: 4px 8px; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 8, Sections 8.1 and 8.2</div>
+  <h1>Turn city names into numbers without leaking the answer</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step" data-step="onehot">
+      <h2><span class="n">1</span>Give each city its own column</h2>
+      <p>The table holds 13 past loan applicants. Each has one categorical feature, the city they live in, and a label: approved or not. Below them are 5 new applicants. A tree ensemble needs numbers, so the city has to be encoded. Change any city or press any label to flip it; every encoding updates at once, and the cells that change flash.</p>
+      <p>One-hot encoding gives each city a column of 0s and 1s. The 13 training rows have 5 cities, so you get 5 columns. Pick Fresno for a new applicant: no training row has it, so it gets all zeros. With many cities, this means many columns.</p>
+    </section>
+    <section class="step" data-step="ordinal">
+      <h2><span class="n">2</span>Or number the cities</h2>
+      <p>Ordinal encoding replaces each city with one number. Like category_encoders, the page numbers cities in the order they first appear: Austin 1, Boston 2, Chicago 3, Denver 4, Eugene 5. A city no training row has gets −1. The numbers invent an order: a tree can split "Denver or Eugene" from the rest, but it cannot put Austin and Eugene together without a second split.</p>
+      <p>Neither encoding looks at the labels, so neither can leak them.</p>
+    </section>
+    <section class="step" data-step="greedy">
+      <h2><span class="n">3</span>Replace each city with its approval rate</h2>
+      <p>Greedy target encoding replaces a city with the share of its training rows that were approved, smoothed toward the overall rate p: (approvals + a·p) / (rows + a). With a = 0 it is the plain rate. Austin has 4 rows and 3 approvals, so it becomes 0.75.</p>
+      <p>Look at row 8. Eugene appears once, and that applicant was approved, so Eugene becomes 1.00: the row's encoded value is its own label. Flip row 8's label and its value flips with it. A model trained on this column learns that 1.00 means approved, but new applicant N5 from Eugene also gets 1.00 and was not approved. That is target leakage. Raise a to 1 and Eugene drops to 0.73; the leak shrinks but does not go away.</p>
+      <label>Smoothing a: <strong data-out="a">0</strong>
+        <input type="range" min="0" max="10" step="0.5" value="0" data-role="a" aria-label="Smoothing a"></label>
+    </section>
+    <section class="step" data-step="loo">
+      <h2><span class="n">4</span>Leave each row out of its own rate</h2>
+      <p>Leave-one-out encoding computes each training row's rate from the other rows of its city. Row 8 has no other Eugene row, so it gets p, 0.46, as in category_encoders. New rows use the full city rate, except that category_encoders also gives p to a city seen only once.</p>
+      <p>Now flipping a training row's label leaves its own value alone and changes the other rows of its city. Only row 8 still moves a little, through p. But look at Austin: the three approved rows get 0.67 and the one rejection gets 1.00. Within a city, a lower value means approved. A deep enough tree can learn that reversed pattern, so leave-one-out still leaks.</p>
+    </section>
+    <section class="step" data-step="ordered">
+      <h2><span class="n">5</span>Encode in a random order, as CatBoost does</h2>
+      <p>CatBoost's ordered target statistics shuffle the training rows into a random order, and encode each row using only the rows of its city that come before it: (earlier approvals + prior) / (earlier rows + 1). The table now lists rows in that order. Press play to watch each row look back at its own history.</p>
+      <p>In this order, row 12 is the first Austin row, so it gets the prior, 0.50. Row 1 comes next and sees one approval: (1 + 0.5) / 2 = 0.75. No row ever uses its own label, just as a new applicant's value, which uses all the training rows, cannot include a label nobody has seen yet. Early rows rest on little history; CatBoost offsets this by using several orders. Shuffle to draw another.</p>
+      <div class="seg" role="group" aria-label="Prior">
+        <button type="button" data-prior="0" aria-pressed="false">Prior 0</button>
+        <button type="button" data-prior="0.5" aria-pressed="true">0.5</button>
+        <button type="button" data-prior="1" aria-pressed="false">1</button>
+        <button type="button" data-prior="mean" aria-pressed="false">p</button>
+      </div>
+      <p>CatBoost builds one encoded column for each of the priors 0, 0.5 and 1. category_encoders' CatBoostEncoder uses p instead; since p includes the row's own label, the headline number is then 0.08 rather than 0.</p>
+      <div class="controls">
+        <button class="resample" type="button" data-role="play" aria-pressed="false">Play the order</button>
+        <button class="ghost" type="button" data-role="shuffle">Shuffle the order</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">6</span>Pick by what you can afford to leak</h2>
+      <p>One-hot and ordinal encoding never see labels, but one-hot grows a column per category and ordinal invents an order. Target encodings keep one column and carry real information about the label, so they need care. Greedy encoding leaks most for rare cities. Leave-one-out removes the row's own label but leaves a pattern a model can exploit. Ordered statistics remove both, at the price of noisier values for rows early in the order.</p>
+      <button class="ghost" type="button" data-role="reset">Reset the table</button>
+      <p class="aside">About this demo: the notebook encodes four categorical features of the Australian credit data (690 applicants) and trains random forests and CatBoost on them. Here one made-up city column of 13 rows is encoded so you can see every value. The encodings match category_encoders 2.11 (OneHotEncoder, OrdinalEncoder, LeaveOneOutEncoder without noise, MEstimateEncoder with m = a for the greedy encoder, and CatBoostEncoder for the ordered encoder with prior p) on this table to every digit. The notebook's TargetEncoder smooths with a different formula. The ordered encoder with priors 0, 0.5 and 1 follows CatBoost's formula; CatBoost 1.2 uses those three priors by default for binary labels.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch8.1and8.2-encoding-categorical-features_with_category_encoders_and_CatBoost.ipynb">Open the notebook</a><a href="ch7.4-demand-forecasting.html">Previous: demand forecasting</a><a href="ch8.3-income-prediction.html">Next: income prediction</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="seg" role="group" aria-label="Encoder">
+        <button type="button" data-enc="onehot" aria-pressed="true">One-hot</button>
+        <button type="button" data-enc="ordinal" aria-pressed="false">Ordinal</button>
+        <button type="button" data-enc="greedy" aria-pressed="false">Greedy</button>
+        <button type="button" data-enc="loo" aria-pressed="false">Leave-one-out</button>
+        <button type="button" data-enc="ordered" aria-pressed="false">Ordered</button>
+      </div>
+      <div class="bigline"><span class="big" data-out="big">–</span><span data-out="bigtext"></span></div>
+      <table class="enc-table">
+        <thead><tr><th scope="col">Row</th><th scope="col">City</th><th scope="col">Approved</th><th scope="col" data-out="enc-head">Encoded</th><th scope="col" data-out="order-head" hidden>Order</th></tr></thead>
+        <tbody data-role="rows"></tbody>
+      </table>
+      <p class="playline" data-out="play" aria-live="polite"></p>
+      <p class="legend">Bars: <span class="key yes">approved</span> <span class="key no">not approved</span>. A red outline marks the row named above the table.</p>
+    </div>
+  </div>
+</main>
+<script src="../assets/categorical-encoding.js"></script>
+<script>initCategoricalEncoding(document.querySelector('.demo'));</script>
+</body>
+</html>
