@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>4.5 LogitBoost: boosting with the logistic loss · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .key.ada { background: var(--m-dtr); }
+  .key.logit { background: var(--m-gpr); }
+  .twin { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .twin h3 { margin-bottom: 4px; }
+  .twin .stat { font: 500 15px/1.3 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 4px 0 0; }
+  .twin .stat strong { color: var(--ink); font-size: 22px; }
+  @media (max-width: 900px) { .twin .stat strong { font-size: 17px; } .twin h3 { font-size: 13px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 4, Section 4.5</div>
+  <h1>Under the exponential loss, mislabeled points pull harder</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Flip some labels</h2>
+      <p>You have 200 points in two moons. The slider flips the label of each point with the chosen probability, so some points sit in the other class's moon. Outlined points are the flipped ones. Both models train for 20 rounds on the noisy labels and are scored on 1,000 clean test points.</p>
+      <label>Label noise: <strong data-out="flip">10%</strong>
+        <input type="range" min="0" max="30" step="5" value="10" data-role="flip" aria-label="Label noise, percent"></label>
+      <p class="readout"><strong data-out="nflip">–</strong> labels flipped</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Two losses, two boosters</h2>
+      <p>AdaBoost fits a weighted vote of stumps by lowering the exponential loss, e<sup>−m</sup>. LogitBoost fits a sum of regression stumps by lowering the logistic loss, log(1 + e<sup>−m</sup>), the loss of logistic regression. Here m is a point's margin: positive when the model puts it on the correct side of the boundary, negative when it puts it on the wrong side, and larger the further it is from the boundary.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Compare the pull on each point</h2>
+      <p>Each point pulls the next stump toward itself in proportion to the slope of the loss at its margin. On the maps, a point's size shows that pull, relative to a point on the boundary. For the exponential loss the slope keeps growing as a point moves to the wrong side, so a flipped point deep in the other moon can pull several times harder than a point on the boundary. For the logistic loss the slope levels off and never exceeds 2×. On the opening data, the average flipped point pulls harder on AdaBoost than on LogitBoost at every noise level on the slider. In the loss chart, each flipped point is placed at its margin on each curve; hollow markers are off the chart.</p>
+      <p class="readout">Average pull of a flipped point: AdaBoost <strong data-out="pullA">–</strong> · LogitBoost <strong data-out="pullL">–</strong><br>Largest pull on any point: AdaBoost <strong data-out="maxA">–</strong> · LogitBoost <strong data-out="maxL">–</strong></p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>See what it does to the boundary</h2>
+      <p data-role="claim">At the opening 10% noise, 15 labels are flipped, AdaBoost's test error is 11.3% and LogitBoost's is 2.0%. AdaBoost's boundary bends toward the flipped points it weights heavily. Move the noise slider and draw new data a few times. The gap changes from draw to draw, and at some settings AdaBoost does as well or better, so do not read one draw as a rule.</p>
+      <button class="resample" type="button" data-role="resample">Draw new data</button>
+      <p class="aside">About this demo: the notebook trains LogitBoost on scikit-learn's <code>make_moons</code> with 200 points and noise 0.125, without flipped labels. Here the page draws its moons with its own generator and adds label noise. The LogitBoost code follows Listing 4.5 with one addition: the working response z is clipped to [−4, 4], as Friedman, Hastie and Tibshirani recommend. Without it, the listing stops with an error at 20% noise on this data, after a division by zero. With the clip, the page's LogitBoost matches the listing run with the same clip in Python on the same points. Shading shows each model's probability estimate: 1 / (1 + e<sup>−2F</sup>) for AdaBoost and 1 / (1 + e<sup>−F</sup>) for LogitBoost. The loss chart scales the logistic loss by 1 / log 2, as the notebook does, so both curves pass through 1 at the boundary.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch4.5-LogitBoost-boosting-with-the-logistic-loss.ipynb">Open the notebook</a><a href="ch4.4-handwritten-digits.html">Previous: handwritten digits</a><a href="ch5.1-gradient-descent.html">Next: gradient descent</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="twin">
+        <div>
+          <h3><span class="key ada">AdaBoost</span> exponential loss</h3>
+          <svg data-plot="ada" role="img" aria-label="AdaBoost boundary, with points sized by their pull on the next stump"></svg>
+          <p class="stat">test error <strong data-out="errA">–</strong></p>
+        </div>
+        <div>
+          <h3><span class="key logit">LogitBoost</span> logistic loss</h3>
+          <svg data-plot="logit" role="img" aria-label="LogitBoost boundary, with points sized by their pull on the next stump"></svg>
+          <p class="stat">test error <strong data-out="errL">–</strong></p>
+        </div>
+      </div>
+    </div>
+    <div class="frame">
+      <h3>Loss by margin: <span class="key ada">exponential</span> <span class="key logit">logistic</span> · dotted: 0-1 loss · markers: flipped points</h3>
+      <svg data-plot="loss" role="img" aria-label="Exponential and logistic loss against the margin, with flipped points marked"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/ml.js"></script>
+<script src="../assets/lib/ml2d.js"></script>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/boosting.js"></script>
+<script src="../assets/logitboost.js"></script>
+<script>initLogitBoost(document.querySelector('.demo'));</script>
+</body>
+</html>
