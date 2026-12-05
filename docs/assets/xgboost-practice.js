@@ -159,6 +159,8 @@
     const pat = q('[data-role="patience"]');
     pat.addEventListener('input', () => { state.patience = +pat.value; state.view = 'early'; draw(); });
     root.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+    // Fill the early stopping readout on load, so it is not blank before that view is opened
+    { const r0 = P.early[state.patience - 1]; q('[data-out="kept"]').textContent = r0.kept; q('[data-out="trained"]').textContent = r0.trained; }
     // Follow the reader: the step in the middle of the screen picks the chart.
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver(entries => entries.forEach(e => { if (e.isIntersecting) setView(e.target.dataset.step); }), { rootMargin: '-45% 0px -45% 0px' });
