@@ -14,6 +14,7 @@ Changes to the companion notebooks since the book's publication. Newest first.
 - `Ch9.4`: Listing 9.9 uses LIME's default settings. With `kernel_width=75` and `discretize_continuous=False`, LIME gave nearly the same top features for every customer.
 
 ### Interactive demos
+- Demos updated to match the notebook fixes: 6.2 (line search on the boosted loss; both methods reach 8% test error), 9.1 (breast cancer labels flipped so 1 is malignant), 9.4 (LIME with its default settings).
 - Interactive demos for every remaining section, Chapters 2 to 9 (26 new pages, 28 in all; 6.3/6.4 and 6.5 share one demo, as do 9.2 and 9.3). Live demos train in the browser and were checked against scikit-learn or the notebook's own code; real-data demos use results precomputed by `tools/demo_data/` scripts or stored by the notebooks. Each page says where it differs from its notebook.
 - The front page and README now link every section to its demo. The guided tour runs from 1.3 to 9.4/9.5 with previous and next links on every page.
 - Links at the end of each demo wrap onto a second line on narrow screens.

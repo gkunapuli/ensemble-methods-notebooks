@@ -107,7 +107,7 @@
   // A value and a threshold, with enough digits that they do not print the same
   function fmtPair(v, t) { for (let sig = 3; sig < 8; sig++) { const a = FMT(v, sig), b = FMT(t, sig); if (a !== b) return [a, b]; } return [FMT(v, 8), FMT(t, 8)]; }
   const pct = v => (v * 100).toFixed(1) + '%';
-  const COLORS = { iris: ['--m-gpr', '--m-knn', '--m-mlp'], bc: ['--m-dtr', '--m-krr'] };
+  const COLORS = { iris: ['--m-gpr', '--m-knn', '--m-mlp'], bc: ['--m-krr', '--m-dtr'] };  // bc classes: benign (0), malignant (1)
 
   window.initGlassBox = function (root, raw) {
     const q = s => root.querySelector(s);
@@ -280,9 +280,9 @@
       const sx = v => labW + (v - lo) / (hi - lo) * (W - labW - 16);
       const ticks = []; for (let t = Math.ceil(lo / 2) * 2; t <= hi; t += 2) ticks.push(t);
       ticks.forEach(t => { el('line', { x1: sx(t), x2: sx(t), y1: r0 - 6, y2: H - 22, stroke: t === 0 ? mut : gridC, 'stroke-width': t === 0 ? 1.5 : 1 }, svg); el('text', { x: sx(t), y: H - 6, 'text-anchor': 'middle', fill: mut, 'font-size': 12 }, svg).textContent = t; });
-      el('text', { x: labW, y: 14, fill: mut, 'font-size': 12 }, svg).textContent = '← toward malignant';
-      el('text', { x: W - 16, y: 14, 'text-anchor': 'end', fill: mut, 'font-size': 12 }, svg).textContent = 'toward benign →';
-      el('text', { x: labW - 8, y: H - 6, 'text-anchor': 'end', fill: mut, 'font-size': 12 }, svg).textContent = 'log-odds of benign';
+      el('text', { x: labW, y: 14, fill: mut, 'font-size': 12 }, svg).textContent = '← toward benign';
+      el('text', { x: W - 16, y: 14, 'text-anchor': 'end', fill: mut, 'font-size': 12 }, svg).textContent = 'toward malignant →';
+      el('text', { x: labW - 8, y: H - 6, 'text-anchor': 'end', fill: mut, 'font-size': 12 }, svg).textContent = 'log-odds of malignant';
       rows.forEach((r, k) => {
         const y = r0 + k * rowH;
         el('text', { x: labW - 8, y: y + (r.sub ? 11 : 17), 'text-anchor': 'end', fill: ink, 'font-size': 13 }, svg).textContent = r.label;
@@ -298,7 +298,7 @@
       el('circle', { cx: sx(total), cy: yT + 12, r: 7, fill: total >= 0 ? pos : neg, stroke: ink, 'stroke-width': 2 }, svg);
       el('text', { x: sx(total) + (total > (lo + hi) / 2 ? -12 : 12), y: yT + 17, 'text-anchor': total > (lo + hi) / 2 ? 'end' : 'start', fill: ink, 'font-size': 13, 'font-weight': 700 }, svg).textContent = total.toFixed(2);
       const p = sig(total), nz = terms.length;
-      q('[data-out="rule"]').innerHTML = `<strong>Sum:</strong> the intercept plus ${nz} coefficient × measurement terms gives log-odds ${total.toFixed(2)}, so the probability of benign is 1 / (1 + e<sup>${(-total).toFixed(2)}</sup>) = <strong>${pct(p)}</strong>. The L1 penalty set the other ${30 - nz} coefficients to exactly zero, so those measurements play no part.`;
+      q('[data-out="rule"]').innerHTML = `<strong>Sum:</strong> the intercept plus ${nz} coefficient × measurement terms gives log-odds ${total.toFixed(2)}, so the probability of malignant is 1 / (1 + e<sup>${(-total).toFixed(2)}</sup>) = <strong>${pct(p)}</strong>. The L1 penalty set the other ${30 - nz} coefficients to exactly zero, so those measurements play no part.`;
     }
 
     // Random forest: a grid of 100 trees colored by their vote, and one tree's path in words

@@ -2,8 +2,10 @@
 
 Follows Ch9.4and9.5-black-box-methods-for-local-explainability-and-glass-box-methods.ipynb, using
 the XGBoost model and data that Ch9.2 saved in data/ch09/:
-- Listing 9.9: LIME, with the notebook's LimeTabularExplainer settings (kernel_width=75, no
-  discretization) and explain_instance defaults (10 features, 5,000 samples). The notebook does not
+- Listing 9.9: LIME, with the notebook's LimeTabularExplainer settings (LIME's defaults: kernel width
+  0.75 * sqrt(number of features), continuous features discretized into quartiles) and explain_instance
+  defaults (10 features, 5,000 samples). Each weight is the effect of the customer's quartile range
+  of a continuous feature, or of their category. The notebook does not
   fix LIME's random seed; here each customer is explained three times, with random_state 1, 2 and 3,
   to show how much LIME's answer moves between runs.
 - Listing 9.10: TreeSHAP (shap.TreeExplainer) on the same model. Values are in log-odds.
@@ -59,9 +61,8 @@ def build():
     for seed in LIME_SEEDS:
         explainer = lime_tabular.LimeTabularExplainer(Xtrn.values, feature_names=names,
                                                       class_names=['Sub?=NO', 'Sub?=YES'],
-                                                      categorical_features=cat_idx, kernel_width=75.0,
-                                                      categorical_names=CAT, discretize_continuous=False,
-                                                      random_state=seed)
+                                                      categorical_features=cat_idx,
+                                                      categorical_names=CAT, random_state=seed)
         lime[seed] = []
         for r in rows:
             exp = explainer.explain_instance(Xtst.iloc[r].values, xgb.predict_proba)
