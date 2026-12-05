@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>9.2 Global explainability · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .seg { flex-wrap: wrap; }
+  .figure .frame .big { font-size: 52px; }
+  .minireadout { font: 500 14px/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 6px 0 0; }
+  .minireadout strong { color: var(--ink); }
+  select { font: 600 16px "Bricolage Grotesque", sans-serif; color: var(--ink); background: var(--bg); border: 2px solid var(--ink); border-radius: 999px; padding: 8px 14px; margin: 6px 0; }
+  .fdesc { font: 15px "Bricolage Grotesque", sans-serif; color: var(--muted); }
+  @media (max-width: 900px) {
+    .figure .frame:first-child svg { max-height: 34vh; }
+    .figure .frame:first-child .big { font-size: 34px; }
+  }
+  @media (max-width: 480px) { .seg button { padding: 8px 11px; font-size: 14px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 9, Sections 9.2 and 9.3</div>
+  <h1>Shuffle a column and see what the model loses</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Meet the customers and the models</h2>
+      <p>A Portuguese bank phoned customers to sell a term deposit. Each of the 41,188 calls has 19 details about the customer, the call and the economy at the time, and records whether the customer said yes. Only 11.3% did. The notebook drops call length, because it is only known after the call.</p>
+      <p>Section 9.2 trains two ensembles on 30,891 calls and keeps 10,297 for testing. XGBoost holds back a fifth of its training calls to decide when to stop adding trees. Both weight the rare yes customers more heavily: XGBoost 5 to 1 and the random forest 10 to 1. Pick one. On the test set it scores <span data-out="scores">–</span>.</p>
+      <div class="seg" role="group" aria-label="Model" data-role="model">
+        <button type="button" data-v="xgb" aria-pressed="true">XGBoost</button>
+        <button type="button" data-v="rf" aria-pressed="false">Random forest</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Ask the model what it used</h2>
+      <p>Tree ensembles report a built-in feature importance, computed from their splits while training. It says what the model used to fit the training set, not what matters for new customers.</p>
+      <p>Permutation importance asks a different question. Take the test set, shuffle one column so its values land on the wrong customers, and score the model again. If the score drops, the model relied on that column. The notebook scores with balanced accuracy, the average of the accuracy on yes and on no customers, and with recall, the share of yes customers the model finds.</p>
+      <div class="seg" role="group" aria-label="Importance" data-role="metric">
+        <button type="button" data-v="builtin" aria-pressed="false">Built-in</button>
+        <button type="button" data-v="balanced_accuracy" aria-pressed="true">Shuffle: balanced accuracy</button>
+        <button type="button" data-v="recall" aria-pressed="false">Shuffle: recall</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Shuffle one feature 30 times</h2>
+      <p>Pick a feature here or click its bar. One shuffle is luck of the draw, so the notebook shuffles 30 times and averages the drop. Each dot is the test score after one shuffle, and the thin line on each bar spans one standard deviation of the 30 drops.</p>
+      <label>Feature
+        <select data-role="feature" aria-label="Feature"></select></label>
+      <p class="fdesc"><strong data-out="fname">–</strong>: <span data-out="fdesc">–</span>. It ranks <strong data-out="rank">–</strong> of 19 here.</p>
+      <button class="resample" type="button" data-role="shuffle">Shuffle again</button>
+      <p>For both models and all three measures, nr.employed comes first. The two shuffle measures agree for XGBoost on the top three: nr.employed, pdays and euribor3m, a measure of interest rates. Its built-in importance ranks pdays fourth and euribor3m fifth. For the random forest, shuffling most columns changes nothing: with either shuffle measure, 14 of the 19 features have an importance of zero to three decimals. Its trees are only three levels deep, so each asks at most seven questions.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>See how a feature moves the prediction</h2>
+      <p>Importance says how much a feature matters, not in which direction. A partial dependence plot shows that. For each value of the feature, every training customer gets that value, the model predicts all 30,891 of them, and the plot shows the average. The thin gray lines are 25 single customers (individual conditional expectation curves); the thick line is their average over all customers.</p>
+      <p>Look at nr.employed. Both models give a higher score when fewer people were employed, with a single step between 5,076 and 5,099 thousand: XGBoost's average score falls from 0.43 to 0.36, and the random forest's from 0.77 to 0.40. The data agrees. Among calls made at the lower levels, 36% to 57% of customers said yes; at the higher levels, 13% or fewer did. Partial dependence shows what the model learned, though, not what causes a customer to say yes.</p>
+      <p>The predictions are model scores, not calibrated probabilities. Because both models weight yes customers more heavily, their scores sit well above the 11.3% rate of yes answers.</p>
+      <p class="aside">About this demo: the numbers come from the notebook's saved models (<code>data/ch09/</code>), rerun with <code>tools/demo_data/ch9_2.py</code>. Permutation importance follows Listing 9.5 (30 shuffles, <code>random_state=7</code>); the notebook computes it for XGBoost only, and here the random forest gets the same treatment. Partial dependence follows Listing 9.6 on the training set; the notebook plots four features for XGBoost, and here every feature is computed for both models. Categorical features are coded as numbers, as in the notebook, so their curves join the categories in alphabetical order; only the dots carry meaning. The 25 single customers were drawn at random with seed 0.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch9.3-black-box-methods-for-global-explainability.ipynb">Open the notebook</a><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch9.2-case-study-data-driven-marketing.ipynb">Section 9.2 notebook</a><a href="ch9.1-glassbox-vs-blackbox.html">Previous: glass-box vs. black-box models</a><a href="ch9.4-local-explainability.html">Next: explain one customer</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="big">–</span><span><span data-out="big-what">–</span><br><strong data-out="fname">–</strong></span></div>
+      <svg data-plot="importance" role="img" aria-label="Feature importances of the chosen model, largest first"></svg>
+      <div data-role="shufflebox">
+        <svg data-plot="shuffle" role="img" aria-label="Test score after each of 30 shuffles of the chosen feature"></svg>
+        <p class="minireadout" data-out="shuffle-note">–</p>
+      </div>
+    </div>
+    <div class="frame">
+      <h3>Partial dependence: <span data-out="pdp-model">–</span>'s score for yes as <span data-out="pdp-f">–</span> changes</h3>
+      <svg data-plot="pdp" role="img" aria-label="Partial dependence of the model's prediction on the chosen feature"></svg>
+      <p class="minireadout">Average score: <strong data-out="pdp-range">–</strong></p>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/global-explainability.js"></script>
+<script>EMData.load('ch9_2').then(d => initGlobalExplainability(document.querySelector('.demo'), d));</script>
+</body>
+</html>
