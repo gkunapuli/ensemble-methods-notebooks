@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>8.4 Encoding high-cardinality string features · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .figure .seg { margin-bottom: 6px; }
+  .figure .seg button { padding: 5px 12px; font-size: 14px; }
+  .caption { font: 500 13px/1.4 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 4px 0 0; }
+  .topics { font: 500 14px/1.5 "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 8px 0 0; }
+  .topics strong { color: var(--ink); }
+  select { font: 15px "Bricolage Grotesque", sans-serif; color: var(--ink); background: var(--bg); border: 1px solid var(--edge); border-radius: 6px; padding: 4px 6px; width: 100%; max-width: 100%; }
+  @media (max-width: 900px) { .figure .frame:first-child .caption { display: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 8, Section 8.4</div>
+  <h1>Job titles that look alike get codes that look alike</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step" data-step="similarity">
+      <h2><span class="n">1</span>Meet a messy column</h2>
+      <p>The employee salaries data has 9,211 county employees, and the task is to predict each salary. The job title column has 385 different titles. Police Officer III covers 882 people, while 114 titles belong to a single person. One-hot encoding would add 385 columns, most of them nearly all zeros, and would treat Librarian I and Librarian II as unrelated as Librarian I and Bus Operator.</p>
+      <p>The three encoders from skrub on this page read the characters of each title instead. They break it into overlapping pieces of 2 to 4 characters, called n-grams, and encode titles that share many pieces with similar numbers. Pick a title, or click a dot on the map.</p>
+      <label>Job title (employees): <select data-role="title" aria-label="Job title"></select></label>
+    </section>
+    <section class="step" data-step="similarity">
+      <h2><span class="n">2</span>Measure similarity to every title</h2>
+      <p>The similarity encoder gives each title one column per known title, filled with their n-gram similarity, from 0 for no shared pieces to 1 for the same string. For Librarian I, the nearest titles are Librarian II at 0.82 and Senior Librarian at 0.50, followed by library jobs. The price is a column for every title: 385 here.</p>
+    </section>
+    <section class="step" data-step="minhash">
+      <h2><span class="n">3</span>Compress with min-hash</h2>
+      <p>The min-hash encoder passes each title's n-grams through 100 hash functions and keeps the smallest value from each. Two titles get the same value from a hash function about as often as their sets of n-grams overlap, so the share of equal values estimates that overlap. The result has a fixed 100 columns however many titles there are. For Librarian I, the order of neighbours is close to the similarity encoder's: Librarian II at 0.89, Senior Librarian at 0.45.</p>
+    </section>
+    <section class="step" data-step="gap">
+      <h2><span class="n">4</span>Find topics with the Gap encoder</h2>
+      <p>The Gap encoder learns 100 topics, groups of n-grams that tend to appear together, and describes each title as a mix of topics. The topics often read as words, and the page shows the strongest three for the title you picked. Similar mixes can come from unrelated jobs: for Librarian I, Librarian II scores 1.00 and Senior Librarian 0.87, but Staff Veterinarian comes next at 0.82, a title that shares the letters "arian".</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">5</span>Compare the scores</h2>
+      <p>In the notebook, each encoder handles the job title and feeds an XGBoost regressor with 100 trees of depth 3; three low-cardinality features are one-hot encoded and the hiring year is scaled. On the test set, the similarity encoder gets an R² of 0.898, and min-hash and Gap both get 0.871. Switch encoders in the figure to see each score. The similarity encoder wins here, but it needs a column per title; min-hash and Gap keep 100 columns as the number of titles grows.</p>
+      <p class="aside">About this demo: the R² values are the outputs stored in the notebook, whose train/test split has no random seed. The map and neighbours come from <code>tools/demo_data/ch8_4.py</code>, which fits each encoder on the whole job title column rather than the training split, and gives the Gap encoder a fixed seed. Similarity between two titles is the similarity encoder's own output, the share of equal min-hash values, or the cosine similarity of Gap activations. The maps are t-SNE layouts of those similarities, so distances on them are approximate; the neighbour lists are exact.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch8.4-high-cardinality-categories.ipynb">Open the notebook</a><a href="ch8.3-income-prediction.html">Previous: income prediction</a><a href="ch9.1-glassbox-vs-blackbox.html">Next: glass-box and black-box models</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="seg" role="group" aria-label="Encoder">
+        <button type="button" data-enc="similarity" aria-pressed="true">Similarity</button>
+        <button type="button" data-enc="minhash" aria-pressed="false">Min-hash</button>
+        <button type="button" data-enc="gap" aria-pressed="false">Gap</button>
+      </div>
+      <div class="bigline"><span class="big" data-out="big">–</span><span data-out="bigtext">Loading…</span></div>
+      <svg data-plot="map" role="img" aria-label="Map of job titles placed by similarity under the chosen encoder"></svg>
+      <p class="caption" data-out="h-map"></p>
+    </div>
+    <div class="frame">
+      <h3 data-out="h-nb"></h3>
+      <svg data-plot="neighbors" role="img" aria-label="Nearest job titles and their similarity"></svg>
+      <p class="topics" data-out="topics" hidden></p>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/lib/data.js"></script>
+<script src="../assets/high-cardinality.js"></script>
+<script>EMData.load('ch8_4').then(d => initHighCardinality(document.querySelector('.demo'), d));</script>
+</body>
+</html>
