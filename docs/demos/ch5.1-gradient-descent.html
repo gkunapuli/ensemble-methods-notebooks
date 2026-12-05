@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>5.1 Gradient descent for minimization · Ensemble Methods for Machine Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="../assets/lib/theme.js"></script>
+<style>
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btnrow .resample.ghost { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+  [data-plot="surface"] { cursor: crosshair; }
+  .links { flex-wrap: wrap; gap: 6px 20px; }
+  .links a { white-space: nowrap; }
+  .status { font: 500 15px "Bricolage Grotesque", sans-serif; color: var(--muted); margin: 0 0 6px; min-height: 1.4em; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="chapter"><a class="home" href="../index.html">Ensemble Methods for Machine Learning</a> · Chapter 5, Section 5.1</div>
+  <h1>Roll a ball downhill, one step at a time</h1>
+</header>
+<main class="body demo">
+  <div class="steps">
+    <section class="step">
+      <h2><span class="n">1</span>Watch it roll</h2>
+      <p>The map shows the Branin function, the notebook's test surface. Stronger blue is lower. The crosses mark its four lowest points. The square is the starting guess, (−4, −5) as in the notebook. At each step the ball moves against the gradient, the direction in which the surface falls fastest, by the step size times the gradient. With a step size of 0.05 it reaches the minimum near (3.14, 2.27) and stops after 83 steps.</p>
+      <div class="seg" role="group" aria-label="Surface">
+        <button type="button" data-surface="branin" aria-pressed="true">Branin function</button>
+        <button type="button" data-surface="bowl" aria-pressed="false">Squared loss</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">2</span>Make the steps small</h2>
+      <p>Lower the step size. The ball takes the same route but crawls. At 0.001 it is still well short of the minimum after 300 steps, the most this demo takes. Each step is safe, but you pay for it in steps.</p>
+      <label>Step size: <strong data-out="eta">0.05</strong>
+        <input type="range" min="0" max="10" step="1" value="6" data-role="eta" aria-label="Step size"></label>
+      <div class="btnrow">
+        <button class="resample" type="button" data-role="play">Roll</button>
+        <button class="resample ghost" type="button" data-role="step">One step</button>
+      </div>
+    </section>
+    <section class="step">
+      <h2><span class="n">3</span>Make the steps large</h2>
+      <p>Raise the step size. At 0.1 the first step overshoots, and the ball ends in a different valley. At 0.2 it keeps jumping from one side of a valley to the other and never settles. At 0.25 the third step throws the ball far off the map. The lower chart shows each case: a slow slide, a fast drop, a zigzag or a blow-up.</p>
+    </section>
+    <section class="step">
+      <h2><span class="n">4</span>Start somewhere else</h2>
+      <p>Click the map to choose a new start, or focus the map and use the arrow keys, then press Enter. Which minimum you reach depends on where you start. A step size that works in one valley can fail in another: at 0.1, starts near the two upper valleys, which are steeper, keep bouncing.</p>
+      <p>Now switch to the squared loss. It is the loss of the notebook's linear classifier on its 200 training points, a single bowl with one minimum. Here steps above about 0.0017 grow instead of shrink, and the ball flies off. Below that, smaller steps only make it slower.</p>
+      <p class="readout">Start <strong data-out="start">–</strong> · Steps taken <strong data-out="steps">0</strong></p>
+      <button class="resample" type="button" data-role="reset">Back to the notebook's start</button>
+      <p class="aside">About this demo: the notebook's gradient descent scales the gradient to unit length and picks the length of each step with a line search. Here the step size is fixed and multiplies the gradient itself, the usual learning-rate update, so you can see what happens when it is too small or too large. The ball stops when a step moves it less than a hundred-thousandth of the map's longer side.</p>
+      <div class="links"><a href="https://github.com/gkunapuli/ensemble-methods-notebooks/blob/master/Ch5.1-gradient-descent-for-minimization.ipynb">Open the notebook</a><a href="ch4.5-logitboost.html">Previous: LogitBoost</a><a href="ch5.2-gradient-boosting.html">Next: gradient boosting</a><a href="https://www.manning.com/books/ensemble-methods-for-machine-learning">Get the book</a><a href="../index.html#chapters">All chapters</a></div>
+    </section>
+  </div>
+
+  <div class="figure">
+    <div class="frame">
+      <div class="bigline"><span class="big" data-out="loss">–</span><span>loss where the ball is now.<br><span data-out="status"></span></span></div>
+      <svg data-plot="surface" tabindex="0" role="img" aria-label="Contour map of the loss surface with the gradient descent path. Click or use the arrow keys to move the starting point."></svg>
+    </div>
+    <div class="frame">
+      <h3>Loss at each step (log scale)</h3>
+      <svg data-plot="loss" role="img" aria-label="Loss at each gradient descent step"></svg>
+    </div>
+  </div>
+</main>
+<script src="../assets/lib/plot.js"></script>
+<script src="../assets/gradient-descent.js"></script>
+<script>initGradientDescent(document.querySelector('.demo'));</script>
+</body>
+</html>
